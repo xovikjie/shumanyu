@@ -155,7 +155,7 @@ object Sites {
 
     val copySite = WebSite(COPY, "拷贝漫画", "https://www.copy5000.com/", true, kind = COPY)
     val jmSite = WebSite(JM, "禁漫天堂", "https://18comic.vip/", false, kind = JM)
-    val ikanSite = WebSite(IKAN, "漫小肆韩漫", "https://www.ikanhm.top/", false, kind = IKAN)
+    val ikanSite = WebSite(IKAN, "爱看韩漫", "https://www.ikanhm.top/", false, kind = IKAN)
 
     val copyCats = listOf("推荐", "最新", "日榜", "周榜", "月榜", "完结")
     val jmCats = listOf("推荐", "最新", "热门")

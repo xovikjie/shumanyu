@@ -65,7 +65,7 @@ object AdultSources {
             else -> "/" // 推荐: homepage (banner + 最新更新 + 阅读排行)
         }
         val html = fetchHtml(AdultParsers.IKAN_WEB + path, AdultParsers.IKAN_WEB + "/")
-            ?: return emptyList<CrawledWork>() to "无法连接漫小肆韩漫"
+            ?: return emptyList<CrawledWork>() to "无法连接爱看韩漫"
         val items = AdultParsers.parseIkanList(html, Sites.IKAN, category)
             .map { toWork(it, Sites.IKAN, category) }
         return items to if (items.isEmpty()) "未解析到目录" else null
@@ -82,7 +82,7 @@ object AdultSources {
 
     fun fetchIkanWork(href: String): Pair<FetchedWork?, String?> {
         val html = fetchHtml(href, AdultParsers.IKAN_WEB + "/")
-            ?: return null to "无法连接漫小肆韩漫"
+            ?: return null to "无法连接爱看韩漫"
         val work = AdultParsers.parseIkanBook(html, Sites.IKAN, href) ?: return null to "未解析到目录"
         val bookId = Regex("""/book/(\d+)""").find(href)?.groupValues?.get(1).orEmpty()
         val chapters = AdultParsers.parseIkanChapters(html, bookId).map {
@@ -100,7 +100,7 @@ object AdultSources {
 
     fun fetchIkanPages(href: String): Pair<List<String>, String?> {
         val html = fetchHtml(href, AdultParsers.IKAN_WEB + "/")
-            ?: return emptyList<String>() to "无法连接漫小肆韩漫"
+            ?: return emptyList<String>() to "无法连接爱看韩漫"
         val pages = AdultParsers.parseIkanChapter(html)
         return pages to if (pages.isEmpty()) "未解析到图片" else null
     }

@@ -2705,8 +2705,8 @@ private fun MorePane(
                         title = when (lang) { "en" -> "Adult sources (18+)"; "zh-TW" -> "成人書源（18+）"; else -> "成人书源（18+）" },
                         summary = when (lang) {
                             "en" -> "Off by default. When on, JM and IKAN can be enabled in the store."
-                            "zh-TW" -> "預設關閉；開啟後才能在書城切換禁漫、漫小肆韓漫。"
-                            else -> "默认关闭；开启后才能在书城切换禁漫、漫小肆韩漫。"
+                            "zh-TW" -> "預設關閉；開啟後才能在書城切換禁漫天堂、愛看韓漫。"
+                            else -> "默认关闭；开启后才能在书城切换禁漫天堂、爱看韩漫。"
                         },
                     )
 
@@ -3353,8 +3353,8 @@ internal fun SourcePickPane(
                         onCheckedChange = onAdultToggle,
                         title = if (lang == "en") "Adult sources" else if (lang == "zh-TW") "成人書源" else "成人书源",
                         summary = if (lang == "en") "Off by default. When on, JM and IKAN can be picked below."
-                            else if (lang == "zh-TW") "預設關閉；開啟後才能在下方切換禁漫、漫小肆韓漫。"
-                            else "默认关闭；开启后才能在下方切换禁漫、漫小肆韩漫。",
+                            else if (lang == "zh-TW") "預設關閉；開啟後才能在下方切換禁漫天堂、愛看韓漫。"
+                            else "默认关闭；开启后才能在下方切换禁漫天堂、爱看韩漫。",
                     )
                     if (adultEnabled) {
                         RadioButtonPreference(

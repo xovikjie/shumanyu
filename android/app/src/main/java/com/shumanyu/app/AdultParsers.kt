@@ -13,7 +13,7 @@ import java.util.Base64
  * [CrawledWork]/[FetchedWork] lives there too.
  *
  * Sources (verified 2026-12-10, see PACKAGING_AND_SOURCES_REPORT.md):
- * - IKAN (漫小肆韓漫, https://www.ikanhm.top/): plain HTML, Jsoup selectors
+ * - IKAN (愛看韓漫, https://www.ikanhm.top/): plain HTML, Jsoup selectors
  *   taken from the live pages (/book/{id}, /chapter/{id}, /booklist, /search).
  * - JM (禁漫天堂, https://18comic.vip/): HTML client of the open-source
  *   JMComic-Crawler-Python project (MIT): /album/{id}, /photo/{id},

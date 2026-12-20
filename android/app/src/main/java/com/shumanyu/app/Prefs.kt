@@ -159,7 +159,7 @@ class Prefs(context: Context) {
         }
 
     /**
-     * Master switch for the adult sources (禁漫天堂 / 漫小肆韩漫). Default
+     * Master switch for the adult sources (禁漫天堂 / 爱看韩漫). Default
      * false: the adult sites are not listed in the store, not searched and
      * never fetched until the user turns this on in settings.
      */
