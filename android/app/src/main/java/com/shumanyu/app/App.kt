@@ -21,7 +21,6 @@ import com.itos.coui.text.CouiTextKind
 import com.itos.coui.layout.Item
 
 import com.itos.coui.checkbox.Checkbox
-import com.itos.coui.radiobutton.RadioButton
 
 import com.itos.coui.theme.CouiTheme
 
@@ -29,9 +28,7 @@ import com.itos.coui.dialog.CouiDialogPlacement
 
 import com.itos.coui.dialog.CouiDialogAction
 
-import com.itos.coui.dialog.CouiDialogActionStyle
 
-import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.scroll.rememberCouiOverscrollEffect
 
 import com.itos.coui.scroll.couiVerticalScroll
@@ -53,8 +50,6 @@ import com.itos.coui.backdrop.rememberCouiBackdrop
 import android.app.Activity
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.layout.layout
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -81,7 +76,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -113,7 +107,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -121,18 +114,15 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.key
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -167,7 +157,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -181,9 +170,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntSize
 import java.io.File
 import androidx.compose.ui.Alignment
@@ -194,8 +181,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ColorMatrix
@@ -216,7 +201,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -328,7 +312,7 @@ internal fun copyOf(lang: String) = when (lang) {
         "看過的都會留在這裡", "書城", "該分類暫無內容", "您暫時沒有瀏覽記錄",
         "目前沒有網路，已顯示離線內容", "正在載入…", "發現新章節", "取消",
         "回饋", "提取問題日誌", "主題設定", "深色模式與背景欄",
-        "關於", "書漫嶼是一款集成漫畫和小說源的應用，目前還處於早期階段，漫畫源、小說源以及各項功能還在持續更新中....\n\n軟體僅供學習交流，請勿用於商業用途。\n\n建議與反饋：https://t.me/shumanyu1", "暫無新章節",
+        "軟體介紹", "書漫嶼是一款集成漫畫和小說源的應用，目前還處於早期階段，漫畫源、小說源以及各項功能還在持續更新中....\n\n軟體僅供學習交流，請勿用於商業用途。\n\n建議與反饋：https://t.me/shumanyu1", "暫無新章節",
     )
     "en" -> Copy(
         "Library", "Store", "Search", "Me",
@@ -352,14 +336,13 @@ internal fun copyOf(lang: String) = when (lang) {
         "看过的都会留在这里", "书城", "该分类暂无内容", "您暂时没有浏览记录",
         "当前没有网络，已显示离线内容", "正在加载…", "发现新章节", "取消",
         "反馈", "提取问题日志", "主题设置", "深色模式与背景栏",
-        "关于", "书漫屿是一款集成漫画和小说源的应用，目前还处于早期阶段，漫画源、小说源以及各项功能还在持续更新中....\n\n软件仅供学习交流，请勿用于商业用途。\n\n建议与反馈：https://t.me/shumanyu1", "暂无新章节",
+        "软件介绍", "书漫屿是一款集成漫画和小说源的应用，目前还处于早期阶段，漫画源、小说源以及各项功能还在持续更新中....\n\n软件仅供学习交流，请勿用于商业用途。\n\n建议与反馈：https://t.me/shumanyu1", "暂无新章节",
     )
 }
 
 @Composable
 fun ShuManYuApp() {
     val context = LocalContext.current
-    remember { RemoteConfig.loadCached(context) }
     val prefs = remember { Prefs(context) }
     var colorMode by remember { mutableStateOf(prefs.colorMode) }
     var langPref by remember { mutableStateOf(prefs.lang) }
@@ -415,14 +398,10 @@ fun ShuManYuApp() {
         val readProgress = remember { mutableStateMapOf<String, Progress>().also { it.putAll(prefs.progress) } }
         val webSites = remember { mutableStateListOf<WebSite>().also { it.addAll(prefs.webSites()) } }
         val crawled = remember { mutableStateListOf<CrawledWork>().also { it.addAll(LocalStore.loadAllListings()) } }
-        var storeSite by remember {
-            mutableStateOf(
-                prefs.lastSiteId.takeIf {
-                    it == Sites.NOVEL || it == Sites.JM || it == Sites.IKAN || it == Sites.HETUSHU
-                } ?: Sites.COPY,
-            )
-        }
+        var storeSite by remember { mutableStateOf(prefs.lastSiteId.takeIf { it == Sites.NOVEL || it == Sites.JM || it == Sites.IKAN } ?: Sites.COPY) }
+        var adultEnabled by remember { mutableStateOf(prefs.adultSourcesEnabled) }
         LaunchedEffect(Unit) {
+            Crawler.adultEnabled = prefs.adultSourcesEnabled
             prefs.customCover = true
             prefs.savePhotos = true
             applyCoverMode(context, prefs, crawled, true)
@@ -439,22 +418,6 @@ fun ShuManYuApp() {
         }
         val appScope = rememberCoroutineScope()
         val appUpdater=remember { AppUpdateController(context.applicationContext) }
-        var remoteAnnouncement by remember { mutableStateOf<RemoteAnnouncement?>(null) }
-        LaunchedEffect(Unit) {
-            RemoteConfig.refresh(context)
-            RemoteConfig.announcement
-                ?.takeIf { RemoteConfig.announcementSeen(context) != it.id }
-                ?.let { remoteAnnouncement = it }
-        }
-        LaunchedEffect(RemoteConfig.rev) {
-            webSites.clear()
-            webSites.addAll(prefs.webSites())
-            if (!RemoteConfig.sourcesEnabled(storeSite)) storeSite = Sites.COPY
-            if (tab == Tab.Discover && !RemoteConfig.entryEnabled) tab = Tab.Shelf
-        }
-        LaunchedEffect(screen) {
-            if (screen is Screen.RemoteReader) appUpdater.check(immediate = true)
-        }
         val updateLifecycle=androidx.lifecycle.compose.LocalLifecycleOwner.current
         LaunchedEffect(updateLifecycle) {
             updateLifecycle.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
@@ -504,7 +467,7 @@ fun ShuManYuApp() {
                 shelfMenu = false
             }
         }
-        fun crawlSite(site: WebSite, category: String = "推荐", page: Int = 0, silent: Boolean = true, onDone: () -> Unit = {}) {
+        fun crawlSite(site: WebSite, category: String = "推荐", silent: Boolean = true, onDone: () -> Unit = {}) {
             if (!Net.online(context)) {
                 if (!silent) CouiToast.show(copy.offline)
                 onDone()
@@ -544,7 +507,7 @@ fun ShuManYuApp() {
                     pending = null
                     applyListing(category, snap)
                 }
-                val (items, err) = Crawler.fetch(site.url, site.id, category, page) { partial ->
+                val (items, err) = Crawler.fetch(site.url, site.id, category) { partial ->
                     if (partial.isEmpty()) return@fetch
                     main.post {
                         patchCovers(partial)
@@ -617,9 +580,8 @@ fun ShuManYuApp() {
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         }
         fun markRead(id: String, chapterId: String, page: Int) {
-            val m = catalog.find { it.id == id }
-            val pct = if (m != null) percent(m, chapterId, page) else 0
-            readProgress[id] = Progress(chapterId, page, pct, System.currentTimeMillis())
+            // (Old in-memory catalogue removed: it was always empty, so progress percent was always 0.)
+            readProgress[id] = Progress(chapterId, page, 0, System.currentTimeMillis())
             if (!prefs.incognito) {
                 history.remove(id)
                 history.add(0, id)
@@ -785,7 +747,7 @@ fun ShuManYuApp() {
                             onPickSource = { screen = Screen.SourcePick },
                             onWeb = { openSite(it) },
                             onToggleCols = { discoverCols = if (discoverCols == 2) 3 else 2 },
-                            onCrawl = { site, cat, page, done -> crawlSite(site, cat, page, silent = true, onDone = done) },
+                            onCrawl = { site, cat, done -> crawlSite(site, cat, silent = true, onDone = done) },
                             listState = discoverScroll,
                             catState = discoverCat,
                             bleedBottom = !forceTablet,
@@ -833,10 +795,9 @@ fun ShuManYuApp() {
             val q = raw.trim()
             if (q.isBlank()) return emptyList()
             return ids.filter { id ->
-                val m = catalog.find { it.id == id }
                 val w = crawled.find { it.id == id }
                 val diskTitle = LocalStore.loadWork(id)?.work?.title
-                keywordHit(realTitle(m?.title, w?.title, diskTitle, id), q)
+                keywordHit(realTitle(w?.title, diskTitle, id), q)
             }
         }
         fun parentScreen(s: Screen): Screen = when (s) {
@@ -1036,33 +997,31 @@ fun ShuManYuApp() {
                         topBar = {},
                         bottomBar = {
                             Box(Modifier.bottomBarVeil()) {
-                            if (floatingBar) {
-                                    // COUI 的底栏中间胶囊固定为左右附件预留 2×56dp + 间距；
-                                    // 本应用不用左右附件，把这部分宽度补回给底栏，胶囊就能按
-                                    // 16dp 页面边距铺满，同时保留官方的玻璃材质与拖拽动效。
-                                    val renderer = androidx.compose.runtime.remember { CouiFloatingRenderer() }
-                                    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                        // 胶囊目标宽度：左右各留 16dp，最多 300dp；比默认的 243dp 宽，
-                                        // 又不会像铺满那样显得过宽。
-                                        val capsule = minOf(maxWidth - 32.dp, 300.dp)
-                                        val navTabs = if (RemoteConfig.entryEnabled) Tab.entries.toList() else Tab.entries.filter { it != Tab.Discover }
-                                        NavigationBar(
-                                            modifier = Modifier.requiredWidth(capsule + 168.dp),
-                                            renderer = renderer,
-                                            items = navTabs.map { dest ->
-                                                when (dest) {
-                                                    Tab.Shelf -> CouiNavigationItem(copy.shelf, icon = ShuIcons.BookOpenOutlined, selectedIcon = CouiIcons.Filled.BookOpen)
-                                                    Tab.History -> CouiNavigationItem(copy.history, icon = ShuIcons.HistoryOutlined, selectedIcon = ShuIcons.HistoryFilled)
-                                                    Tab.Discover -> CouiNavigationItem(copy.discover, icon = ShuIcons.StoreOutlined, selectedIcon = ShuIcons.StoreFilled)
-                                                    Tab.Mine -> CouiNavigationItem(copy.mine, icon = ShuIcons.UserCircleOutlined, selectedIcon = CouiIcons.Filled.UserCircle)
-                                                }
-                                            },
-                                            selectedIndex = navTabs.indexOf(tab).coerceAtLeast(0),
-                                            onSelection = { tab = navTabs[it] },
-                                            dark = dark,
-                                        )
-                                    }
-                                }
+                            if (floatingBar && !useFloatingChrome) {
+                                    NavigationBarStandIn(
+                                        listOf(
+                                            Triple(copy.shelf, ShuIcons.BookOpenOutlined, CouiIcons.Filled.BookOpen),
+                                            Triple(copy.history, ShuIcons.HistoryOutlined, ShuIcons.HistoryFilled),
+                                            Triple(copy.discover, ShuIcons.StoreOutlined, ShuIcons.StoreFilled),
+                                            Triple(copy.mine, ShuIcons.UserCircleOutlined, CouiIcons.Filled.UserCircle),
+                                        ),
+                                        tab.ordinal,
+                                    ) { tab = Tab.entries[it] }
+                            } else if (floatingBar) {
+                                val renderer = androidx.compose.runtime.remember { CouiFloatingRenderer() }
+                                NavigationBar(
+                                    renderer = renderer,
+                                    items = listOf(
+                                        CouiNavigationItem(copy.shelf, icon = ShuIcons.BookOpenOutlined, selectedIcon = CouiIcons.Filled.BookOpen),
+                                        CouiNavigationItem(copy.history, icon = ShuIcons.HistoryOutlined, selectedIcon = ShuIcons.HistoryFilled),
+                                        CouiNavigationItem(copy.discover, icon = ShuIcons.StoreOutlined, selectedIcon = ShuIcons.StoreFilled),
+                                        CouiNavigationItem(copy.mine, icon = ShuIcons.UserCircleOutlined, selectedIcon = CouiIcons.Filled.UserCircle),
+                                    ),
+                                    selectedIndex = tab.ordinal,
+                                    onSelection = { tab = Tab.entries[it] },
+                                    dark = dark,
+                                )
+                            }
                             }
                         },
                     ) { scaffoldPad ->
@@ -1278,7 +1237,6 @@ fun ShuManYuApp() {
                     onQuery = { query = it },
                     crawled = crawled,
                     webSites = webSites,
-                    siteId = storeSite,
                     onBack = {
                         query = ""
                         screen = Screen.Tabs
@@ -1370,6 +1328,18 @@ fun ShuManYuApp() {
                         screen = Screen.Tabs
                     },
                     onBack = { screen = Screen.Tabs },
+                    adultEnabled = adultEnabled,
+                    onAdultToggle = {
+                        adultEnabled = it
+                        prefs.adultSourcesEnabled = it
+                        Crawler.adultEnabled = it
+                        webSites.clear()
+                        webSites.addAll(prefs.webSites())
+                        if (!it && Sites.isAdultSite(storeSite)) {
+                            storeSite = Sites.COPY
+                            prefs.lastSiteId = Sites.COPY
+                        }
+                    },
                 )
 
             Screen.Backup -> 
@@ -1409,20 +1379,6 @@ fun ShuManYuApp() {
                     copy = copy,
                     onBack = { screen = Screen.Tabs },
                     onNotes = { screen = Screen.Notes },
-                    onCheckUpdate = {
-                        if (appUpdater.checking) {
-                            CouiToast.show("正在检查更新…")
-                        } else {
-                            appScope.launch {
-                                appUpdater.check(immediate = true)
-                                if (appUpdater.available == null) {
-                                    CouiToast.show(
-                                        if (Net.online(context)) "当前已是最新版本" else "网络不可用，无法检查更新",
-                                    )
-                                }
-                            }
-                        }
-                    },
                 )
             
             Screen.Language -> 
@@ -1460,6 +1416,18 @@ fun ShuManYuApp() {
                         peekGuard = it
                         prefs.peekGuard = it
                         (context as? MainActivity)?.applyPeek(it)
+                    },
+                    adultEnabled = adultEnabled,
+                    onAdult = {
+                        adultEnabled = it
+                        prefs.adultSourcesEnabled = it
+                        Crawler.adultEnabled = it
+                        webSites.clear()
+                        webSites.addAll(prefs.webSites())
+                        if (!it && Sites.isAdultSite(storeSite)) {
+                            storeSite = Sites.COPY
+                            prefs.lastSiteId = Sites.COPY
+                        }
                     },
                     fontGear = fontGear,
                     onFont = { screen = Screen.Font },
@@ -1732,33 +1700,16 @@ fun ShuManYuApp() {
                 onDismiss = { folderBook = null },
             )
         }
-        remoteAnnouncement?.let { note ->
-            val close = {
-                RemoteConfig.markAnnouncementSeen(context, note.id)
-                remoteAnnouncement = null
-            }
-            Dialog(
-                onDismissRequest = close,
-                title = note.title,
-                confirmAction = CouiDialogAction(
-                    text = "知道了",
-                    onClick = close,
-                    style = CouiDialogActionStyle.Primary,
-                    colors = CouiDialogDefaults.primaryActionColors(CouiTheme.colorScheme.accent),
-                ),
-                placement = CouiDialogPlacement.Bottom,
-            ) {
-                Text(
-                    note.message,
-                    fontSize = 14.sp,
-                    color = CouiTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).couiVerticalScroll(rememberScrollState()),
-                )
-            }
-        }
         appUpdater.available?.let { release ->
-            BackHandler(enabled = !appUpdater.downloading) { appUpdater.later() }
-            AppUpdateDialog(release, appUpdater)
+            BackHandler { appUpdater.later() }
+            ConfirmSheet(
+                title = "发现新版本 ${release.version}",
+                message = release.notes.take(240).let { if(release.notes.length>240)it+"…" else it }.ifBlank { "新版已发布，前往 GitHub 查看更新内容并下载。" },
+                confirm = "前往下载",
+                cancel = "稍后",
+                onConfirm = { appUpdater.download() },
+                onDismiss = { appUpdater.later() },
+            )
         }
         CouiToastHost(if (useFloatingChrome) toastBackdrop else null)
         }
@@ -2135,10 +2086,9 @@ private fun shelfMeta(
     progress: Map<String, Progress>,
     prefs: Prefs,
 ): ShelfMeta? {
-    val m = catalog.find { it.id == id }
     val w = crawled.find { it.id == id }
     val disk = LocalStore.loadWork(id)
-    if (m == null && w == null && disk == null) return null
+    if (w == null && disk == null) return null
     val synthetic = 9_000_000_000_000L - index
     val chapters = disk?.chapters ?: emptyList()
     val total = chapters.size
@@ -2689,6 +2639,8 @@ private fun MorePane(
     onIncognito: (Boolean) -> Unit,
     peekGuard: Boolean,
     onPeek: (Boolean) -> Unit,
+    adultEnabled: Boolean = false,
+    onAdult: (Boolean) -> Unit = {},
     fontGear: String,
     onFont: () -> Unit,
     forceTablet: Boolean,
@@ -2747,6 +2699,16 @@ private fun MorePane(
                             else -> "切换应用时隐藏预览，并禁止截屏录屏"
                         },
                     )
+                    SwitchPreference(
+                        checked = adultEnabled,
+                        onCheckedChange = onAdult,
+                        title = when (lang) { "en" -> "Adult sources (18+)"; "zh-TW" -> "成人書源（18+）"; else -> "成人书源（18+）" },
+                        summary = when (lang) {
+                            "en" -> "Off by default. When on, JM and IKAN can be enabled in the store."
+                            "zh-TW" -> "預設關閉；開啟後才能在書城切換禁漫、漫小肆韓漫。"
+                            else -> "默认关闭；开启后才能在书城切换禁漫、漫小肆韩漫。"
+                        },
+                    )
 
                 }
             }
@@ -2760,14 +2722,12 @@ private fun MorePane(
 internal fun TabletRail(tab: Tab, copy: Copy, onTab: (Tab) -> Unit) {
     val bookOpen = CouiIcons.Filled.BookOpen
     val userCircle = CouiIcons.Filled.UserCircle
-    val items = buildList {
-        add(Triple(Tab.Shelf, if (tab == Tab.Shelf) bookOpen else ShuIcons.BookOpenOutlined, copy.shelf))
-        add(Triple(Tab.History, if (tab == Tab.History) ShuIcons.HistoryFilled else ShuIcons.HistoryOutlined, copy.history))
-        if (RemoteConfig.entryEnabled) {
-            add(Triple(Tab.Discover, if (tab == Tab.Discover) ShuIcons.StoreFilled else ShuIcons.StoreOutlined, copy.discover))
-        }
-        add(Triple(Tab.Mine, if (tab == Tab.Mine) userCircle else ShuIcons.UserCircleOutlined, copy.mine))
-    }
+    val items = listOf(
+        Triple(Tab.Shelf, if (tab == Tab.Shelf) bookOpen else ShuIcons.BookOpenOutlined, copy.shelf),
+        Triple(Tab.History, if (tab == Tab.History) ShuIcons.HistoryFilled else ShuIcons.HistoryOutlined, copy.history),
+        Triple(Tab.Discover, if (tab == Tab.Discover) ShuIcons.StoreFilled else ShuIcons.StoreOutlined, copy.discover),
+        Triple(Tab.Mine, if (tab == Tab.Mine) userCircle else ShuIcons.UserCircleOutlined, copy.mine),
+    )
     Column(
         Modifier
             .width(88.dp)
@@ -3007,11 +2967,10 @@ internal fun HistoryPane(
                                 ids.chunked(3).forEach { row ->
                                     Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         row.forEach { id ->
-                                            val m = catalog.find { it.id == id }
                                             val w = crawled.find { it.id == id }
                                             val disk = LocalStore.loadWork(id)?.work
-                                            val title = realTitle(m?.title, w?.title, disk?.title, id)
-                                            val cover = m?.cover ?: w?.cover ?: disk?.cover
+                                            val title = realTitle(w?.title, disk?.title, id)
+                                            val cover = w?.cover ?: disk?.cover
                                             Column(
                                                 Modifier.weight(1f).expandSource(16.dp).couiClickable(
                                                     onClick = { if (selecting) onToggle(id) else onOpen(id) },
@@ -3038,12 +2997,11 @@ internal fun HistoryPane(
                         } else {
                         Group {
                             ids.forEach { id ->
-                                val m = catalog.find { it.id == id }
                                 val w = crawled.find { it.id == id }
                                 val diskTitle = LocalStore.loadWork(id)?.work?.title
-                                val title = realTitle(m?.title, w?.title, diskTitle, id)
+                                val title = realTitle(w?.title, diskTitle, id)
                                 val summary = historyLine(id, progress[id], lang, copy.historySub)
-                                val cover = m?.cover ?: w?.cover ?: LocalStore.loadWork(id)?.work?.cover
+                                val cover = w?.cover ?: LocalStore.loadWork(id)?.work?.cover
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
@@ -3098,12 +3056,9 @@ private fun keywordHit(title: String, q: String): Boolean {
 private fun historyLine(id: String, p: Progress?, lang: String, fallback: String): String {
     if (p == null) return fallback
     val disk = LocalStore.loadWork(id)
-    val local = catalog.find { it.id == id }
     val cached = disk?.chapters?.find { it.id == p.chapterId }
-    val built = local?.chapters?.find { it.id == p.chapterId }
-    val title = cached?.title ?: built?.title.orEmpty()
+    val title = cached?.title.orEmpty()
     val idx = cached?.index?.takeIf { it > 0 }
-        ?: local?.chapters?.indexOfFirst { it.id == p.chapterId }?.takeIf { it >= 0 }?.plus(1)
         ?: Regex("(\\d+)").find(title)?.groupValues?.getOrNull(1)?.toIntOrNull()
     val unit = when {
         title.contains("章") -> if (lang == "en") "ch." else "章"
@@ -3161,27 +3116,17 @@ internal fun DiscoverPane(
     onPickSource: () -> Unit,
     onWeb: (String) -> Unit,
     onToggleCols: () -> Unit,
-    onCrawl: (WebSite, String, Int, () -> Unit) -> Unit,
+    onCrawl: (WebSite, String, () -> Unit) -> Unit,
     listState: LazyListState,
     catState: androidx.compose.runtime.MutableState<String>,
     bleedBottom: Boolean = false,
 ) {
     val novel = storeSite == Sites.NOVEL
-    val site = if (novel) null
-    else webSites.firstOrNull { it.id == storeSite }
-        ?: webSites.firstOrNull { Sites.kindOf(it) == Sites.COPY }
+    val site = if (novel) null else webSites.firstOrNull { it.id == storeSite }
     var cat by catState
     var busy by remember { mutableStateOf(false) }
     var activeRequest by remember { mutableStateOf<Any?>(null) }
     var retryListing by remember { mutableIntStateOf(0) }
-    var page by remember(storeSite, cat) { mutableIntStateOf(0) }
-    var loadingMore by remember(storeSite, cat) { mutableStateOf(false) }
-    var endReached by remember(storeSite, cat) { mutableStateOf(false) }
-    LaunchedEffect(retryListing) {
-        page = 0
-        loadingMore = false
-        endReached = false
-    }
     val fetchedAt = remember { mutableStateMapOf<String, Long>() }
     val cats = if (site == null) emptyList() else Sites.catsFor(site)
     val siteLabel = when {
@@ -3231,28 +3176,10 @@ internal fun DiscoverPane(
         val has = cards.isNotEmpty()
         if (has && age in 1..180_000) { busy = false; return@LaunchedEffect }
         busy = !has
-        onCrawl(s, cat, 0) {
+        onCrawl(s, cat) {
             if (activeRequest === requestToken) busy = false
             fetchedAt[key] = System.currentTimeMillis()
-            page = 0
         }
-    }
-    LaunchedEffect(listState, cards.size, cols, asList, site?.id, cat, online, endReached) {
-        if (!online || site == null || endReached || cards.isEmpty()) return@LaunchedEffect
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
-            .collect { last ->
-                val rows = if (asList) cards.size else (cards.size + cols - 1) / cols
-                if (!loadingMore && rows > 0 && last >= rows - 2) {
-                    loadingMore = true
-                    val before = cards.size
-                    val next = page + 1
-                    onCrawl(site, cat, next) {
-                        page = next
-                        loadingMore = false
-                        if (cards.size <= before) endReached = true
-                    }
-                }
-            }
     }
     var storeMenu by remember { mutableStateOf(false) }
     var discoverHead by remember { mutableIntStateOf(0) }
@@ -3399,42 +3326,60 @@ internal fun StoreHeaderBar(
  * COUI TopAppBar then hit checkNotNull(LocalCouiBackdrop) and crashed the app.)
  */
 @Composable
-internal fun SourcePickPane(lang: String, selected: String, onPick: (String) -> Unit, onBack: () -> Unit) {
+internal fun SourcePickPane(
+    lang: String,
+    selected: String,
+    onPick: (String) -> Unit,
+    onBack: () -> Unit,
+    adultEnabled: Boolean = false,
+    onAdultToggle: (Boolean) -> Unit = {},
+) {
     val title = if (lang == "en") "Switch source" else if (lang == "zh-TW") "切換書源" else "切换书源"
     Scaffold(topBar = { SubTopBar(title, onBack, BarTitle.End) }) { pad ->
         LazyColumn(overscrollEffect = rememberCouiOverscrollEffect(), contentPadding = pad, modifier = Modifier.fillMaxSize()) {
             item {
                 Group(title = if (lang == "en") "Manga" else if (lang == "zh-TW") "漫畫" else "漫画") {
-                    Sites.defaults.filterNot { Sites.isNovelSite(it.id) }.filter { RemoteConfig.sourcesEnabled(it.id) }.forEach { s ->
+                    RadioButtonPreference(
+                        title = Sites.copySite.name,
+                        selected = selected == Sites.COPY,
+                        onClick = { onPick(Sites.COPY) },
+                    )
+                }
+            }
+            item {
+                Group(title = if (lang == "en") "Adult (18+)" else if (lang == "zh-TW") "成人內容（18+）" else "成人内容（18+）") {
+                    SwitchPreference(
+                        checked = adultEnabled,
+                        onCheckedChange = onAdultToggle,
+                        title = if (lang == "en") "Adult sources" else if (lang == "zh-TW") "成人書源" else "成人书源",
+                        summary = if (lang == "en") "Off by default. When on, JM and IKAN can be picked below."
+                            else if (lang == "zh-TW") "預設關閉；開啟後才能在下方切換禁漫、漫小肆韓漫。"
+                            else "默认关闭；开启后才能在下方切换禁漫、漫小肆韩漫。",
+                    )
+                    if (adultEnabled) {
                         RadioButtonPreference(
-                            title = Sites.displayName(s),
-                            selected = selected == s.id,
-                            onClick = { onPick(s.id) },
+                            title = Sites.jmSite.name,
+                            summary = if (lang == "en") "Adult" else "成人",
+                            selected = selected == Sites.JM,
+                            onClick = { onPick(Sites.JM) },
+                        )
+                        RadioButtonPreference(
+                            title = Sites.ikanSite.name,
+                            summary = if (lang == "en") "Adult" else "成人",
+                            selected = selected == Sites.IKAN,
+                            onClick = { onPick(Sites.IKAN) },
                         )
                     }
                 }
             }
-            if (RemoteConfig.novelEnabled) {
-                item {
-                    Group(title = if (lang == "en") "Novels" else if (lang == "zh-TW") "小說" else "小说") {
-                        val novels = Sites.defaults.filter { Sites.isNovelSite(it.id) && RemoteConfig.sourcesEnabled(it.id) }
-                        if (novels.isEmpty()) {
-                            RadioButtonPreference(
-                                title = if (lang == "en") "Novels" else if (lang == "zh-TW") "小說" else "小说",
-                                summary = if (lang == "en") "No novel source yet, coming later" else if (lang == "zh-TW") "暫無小說源，等待後續加入" else "暂无小说源，等待后续加入",
-                                selected = selected == Sites.NOVEL,
-                                onClick = { onPick(Sites.NOVEL) },
-                            )
-                        } else {
-                            novels.forEach { s ->
-                                RadioButtonPreference(
-                                    title = Sites.displayName(s),
-                                    selected = selected == s.id,
-                                    onClick = { onPick(s.id) },
-                                )
-                            }
-                        }
-                    }
+            item {
+                Group(title = if (lang == "en") "Novels" else if (lang == "zh-TW") "小說" else "小说") {
+                    RadioButtonPreference(
+                        title = if (lang == "en") "Novels" else if (lang == "zh-TW") "小說" else "小说",
+                        summary = if (lang == "en") "No novel source yet" else if (lang == "zh-TW") "暫無小說書源，後續再接入" else "暂无小说书源，后续再接入",
+                        selected = selected == Sites.NOVEL,
+                        onClick = { onPick(Sites.NOVEL) },
+                    )
                 }
             }
             item { Spacer(Modifier.height(28.dp)) }
@@ -3573,30 +3518,6 @@ internal fun StoreCover(title: String, cover: String) {
     }
 }
 
-/** Remembers the last search per source so returning from a detail page does not re-query. */
-private object SearchMemory {
-    private var siteId = ""
-    private var query = ""
-    private var at = 0L
-    var scroll = 0
-    var results: List<CrawledWork> = emptyList()
-        private set
-
-    fun matches(site: String, q: String): Boolean = site == siteId && q == query
-
-    fun validFor(site: String, q: String): Boolean =
-        q.isNotBlank() && matches(site, q) && results.isNotEmpty() &&
-            System.currentTimeMillis() - at < 30 * 60_000L
-
-    fun remember(site: String, q: String, items: List<CrawledWork>) {
-        siteId = site
-        query = q
-        results = items
-        at = System.currentTimeMillis()
-        scroll = 0
-    }
-}
-
 @Composable
 private fun SearchPane(
     copy: Copy,
@@ -3604,46 +3525,29 @@ private fun SearchPane(
     onQuery: (String) -> Unit,
     crawled: List<CrawledWork>,
     webSites: List<WebSite>,
-    siteId: String,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
     onHits: (List<CrawledWork>) -> Unit = {},
 ) {
-    // Search follows the store's current source: 拷贝漫画 only searches 拷贝漫画, and so on.
-    val site = webSites.firstOrNull { it.id == siteId }
-        ?: webSites.firstOrNull { Sites.kindOf(it) == Sites.COPY }
+    val sites = webSites.filter { it.enabled }
     val q = query.trim()
-    val cached = site != null && SearchMemory.validFor(site.id, q)
-    var live by remember { mutableStateOf(if (cached) SearchMemory.results else emptyList()) }
+    var live by remember { mutableStateOf<List<CrawledWork>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var retrySearch by remember { mutableIntStateOf(0) }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (cached) SearchMemory.scroll else 0)
+    val listState = rememberLazyListState()
     val screenLive = LocalScreenLive.current
     val queryNow = rememberUpdatedState(query)
-    DisposableEffect(Unit) {
-        onDispose {
-            if (SearchMemory.matches(site?.id.orEmpty(), queryNow.value.trim())) {
-                SearchMemory.scroll = listState.firstVisibleItemIndex
-            }
-        }
-    }
-    LaunchedEffect(q, site?.id, screenLive, retrySearch) {
+    LaunchedEffect(q, sites.map { it.id }, screenLive, retrySearch) {
         if (!screenLive) return@LaunchedEffect
-        if (q.length < 1 || site == null) {
+        if (q.length < 1 || sites.isEmpty()) {
             live = emptyList()
             searching = false
             return@LaunchedEffect
         }
-        // Coming back from a detail page must keep the previous hits instead of re-querying.
-        if (retrySearch == 0 && SearchMemory.validFor(site.id, q)) {
-            live = SearchMemory.results
-            searching = false
-            return@LaunchedEffect
-        }
         searching = true
-        delay(300)
+        delay(350)
         val result = kotlinx.coroutines.runInterruptible(Dispatchers.IO) {
-            runCatching { Crawler.search(q, listOf(site)) }.getOrElse {
+            runCatching { Crawler.search(q, sites) }.getOrElse {
                 AppLog.add("search", it.message ?: "search fail")
                 emptyList()
             }
@@ -3651,19 +3555,19 @@ private fun SearchPane(
         if (queryNow.value.trim() == q) {
             live = result
             searching = false
-            if (result.isNotEmpty()) SearchMemory.remember(site.id, q, result)
         }
     }
     LaunchedEffect(live) {
         if (!screenLive) return@LaunchedEffect
         if (live.isNotEmpty()) onHits(live)
     }
-    val remote = remember(q, live, crawled, site?.id) {
-        if (q.isEmpty() || site == null) emptyList()
+    val remote = remember(q, live, crawled, sites.map { it.id }) {
+        if (q.isEmpty() || sites.isEmpty()) emptyList()
         else {
-            val local = crawled.filter { it.siteId == site.id && keywordHit(it.title, q) }
+            val siteIds = sites.map { it.id }.toSet()
+            val local = crawled.filter { it.siteId in siteIds && keywordHit(it.title, q) }
             val merged = LinkedHashMap<String, CrawledWork>()
-            for (item in local + live.filter { it.siteId == site.id || it.siteId.isBlank() }) {
+            for (item in local + live.filter { it.siteId in siteIds || it.siteId.isBlank() }) {
                 val prev = merged[item.id]
                 merged[item.id] = when {
                     prev == null -> item
@@ -4000,7 +3904,6 @@ private fun RemotePane(
                     IconButton(onClick = onBack) { Icon(CouiIcons.Outlined.Back, contentDescription = "返回") }
                 },
                 actions = {
-                    if (RemoteConfig.downloadEnabled) {
                     IconButton(onClick = {
                         val w = work
                         if (w == null || chapters.isEmpty()) {
@@ -4023,7 +3926,6 @@ private fun RemotePane(
                         }
                     }) {
                         Icon(ShuIcons.Download, contentDescription = "下载")
-                    }
                     }
                     val url = site?.url.orEmpty()
                     if (url.isNotBlank()) {
@@ -4066,7 +3968,6 @@ private fun RemotePane(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
         val chapterList = rememberLazyListState()
-        var chapterDesc by rememberSaveable(id) { mutableStateOf(false) }
         LazyColumn(overscrollEffect = rememberCouiOverscrollEffect(), state = chapterList, modifier = Modifier.fillMaxSize()) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -4155,23 +4056,8 @@ private fun RemotePane(
                 }
             }
             if (chapters.isNotEmpty()) {
-                val ordered = chapters.sortedBy { it.index }.let { if (chapterDesc) it.asReversed() else it }
-                item {
-                    Box(Modifier.fillMaxWidth()) {
-                        SmallTitle("${copy.catalogTitle} · ${ordered.size}")
-                        CouiText(
-                            text = if (chapterDesc) "倒序" else "正序",
-                            kind = CouiTextKind.Description,
-                            color = CouiTheme.colorScheme.accent,
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .padding(end = 20.dp)
-                                .clip(RoundedCornerShape(50))
-                                .couiClickable { chapterDesc = !chapterDesc }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                        )
-                    }
-                }
+                val ordered = chapters.sortedBy { it.index }
+                item { SmallTitle("${copy.catalogTitle} · ${ordered.size}") }
                 items(ordered, key = { it.href.ifBlank { it.id } }) { c ->
                     val savedPage = resume?.takeIf { it.chapterId == c.id && it.page >= 0 }?.page
                     val seen = "$id:${c.id}" in readKeys || resume?.chapterId == c.id
@@ -4358,28 +4244,30 @@ private fun NovelReaderPane(
     onProgress: (String, Int) -> Unit,
     onFolder: () -> Unit,
 ) {
-    val uiLang = resolveLang(prefs.lang, LocalConfiguration.current)
+    val context = LocalContext.current
     val cached = remember(workId) { LocalStore.loadWork(workId) }
     val chapters = remember(workId) { cached?.chapters.orEmpty().sortedBy { it.index } }
     val chapter = chapters.find { it.id == chapterId } ?: chapters.firstOrNull()
-    val chapterAt = chapters.indexOfFirst { it.id == chapter?.id }
-    val scope = rememberCoroutineScope()
-
     var text by remember(chapterId) { mutableStateOf("") }
     var loading by remember(chapterId) { mutableStateOf(true) }
     var err by remember(chapterId) { mutableStateOf("") }
-    var retry by remember(chapterId) { mutableIntStateOf(0) }
-
     var fontSp by remember { mutableIntStateOf(prefs.novelFont) }
-    var gap by remember { mutableFloatStateOf(prefs.novelGap) }
     var night by remember { mutableStateOf(prefs.novelNight) }
+    var turn by remember { mutableStateOf(prefs.novelTurn) }
+    var gap by remember { mutableFloatStateOf(prefs.novelGap) }
+    var eye by remember { mutableStateOf(prefs.novelEye) }
     var tone by remember { mutableStateOf(prefs.novelTone) }
-    var vertical by remember { mutableStateOf(prefs.novelTurn == "vertical") }
     var chrome by remember { mutableStateOf(false) }
     var catalog by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
-
-    val dark = night || tone == "night" || tone == "ink" || tone == "black"
+    var bright by remember { mutableFloatStateOf(1f) }
+    val scroll = remember(workId, chapterId) { ScrollState(0) }
+    var retry by remember(workId,chapterId) { mutableIntStateOf(0) }
+    var restored by remember(chapterId) { mutableStateOf(false) }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    var box by remember { mutableStateOf(IntSize.Zero) }
+    val dark = night || tone == "ink" || tone == "black" || tone == "night"
     val bg = when {
         night || tone == "night" -> Color(0xFF1C1C1C)
         tone == "black" || tone == "ink" -> Color(0xFF111111)
@@ -4388,10 +4276,11 @@ private fun NovelReaderPane(
         tone == "blue" -> Color(0xFFD5E3F0)
         else -> Color(0xFFEFE6C8)
     }
-    val fg = if (dark) Color(0xFFD9D9D9) else Color(0xFF1B1B1B)
+    val fg = if (dark) Color(0xFFD8D8D8) else Color(0xFF1A1A1A)
     val muted = fg.copy(alpha = 0.55f)
-
-    LaunchedEffect(workId, chapterId, retry) {
+    val bar = if (dark) Color(0xFF242424) else Color(0xFFF6F1E4)
+    val accent = Color(0xFFE67A2E)
+    LaunchedEffect(workId,chapterId,retry) {
         val href = chapter?.href
         if (href.isNullOrBlank()) {
             loading = false
@@ -4400,212 +4289,281 @@ private fun NovelReaderPane(
         }
         loading = true
         err = ""
-        text = ""
+        restored = false
         val (body, e) = kotlinx.coroutines.runInterruptible(Dispatchers.IO) { Crawler.fetchNovel(href) }
         text = body
         loading = false
         if (body.isBlank()) err = e ?: "未解析到正文"
     }
-
-    val readingTitle = normalizedNovelChapterTitle(chapter?.title.orEmpty(), chapter?.index ?: 0, text)
-    val displayText = remember(text, readingTitle) {
-        val peeled = novelReadingBody(text, readingTitle).ifBlank { text }
-        val head = readingTitle.ifBlank { chapter?.title.orEmpty() }
-        if (head.isBlank() || peeled.startsWith(head)) peeled else "$head\n\n$peeled"
+    val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val readingTitle = normalizedNovelChapterTitle(chapter?.title.orEmpty(),chapter?.index ?: 0,text)
+    val bodyTop = topInset + 56.dp
+    val paginationBottom = bottomInset + 28.dp
+    val bodyBottom = bottomInset + if(chrome)124.dp else 28.dp
+    val headingStyle=TextStyle(color=fg,fontSize=(fontSp+4).sp,fontWeight=FontWeight.Bold,lineHeight=((fontSp+4)*gap).sp)
+    val reading = remember(text, readingTitle) {
+        val peeled = novelReadingBody(text, readingTitle)
+        peeled.ifBlank { text }
     }
-    val bodyStyle = remember(fg, fontSp, gap) {
-        TextStyle(color = fg, fontSize = fontSp.sp, lineHeight = (fontSp * gap).sp)
-    }
-
-    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val contentTop = statusTop + 52.dp
-    val contentBottom = navBottom + 72.dp
-    val density = LocalDensity.current
-    var box by remember { mutableStateOf(IntSize.Zero) }
-    val measurer = rememberTextMeasurer()
-    val leaves = remember(displayText, bodyStyle, box, vertical) {
-        if (vertical || displayText.isBlank() || box.width < 8 || box.height < 8) {
+    val style = TextStyle(
+        color = fg,
+        fontSize = fontSp.sp,
+        lineHeight = (fontSp * gap).sp,
+    )
+    val leaves = remember(reading, readingTitle, fontSp, gap, box, turn, night, tone, bodyTop, paginationBottom) {
+        if (reading.isBlank() || turn == "vertical" || box.width < 8 || box.height < 8) {
             emptyList()
         } else {
-            val side = with(density) { 22.dp.toPx() * 2 }.toInt()
-            val top = with(density) { contentTop.toPx() }.toInt()
-            val bottom = with(density) { contentBottom.toPx() }.toInt()
-            val w = (box.width - side).coerceAtLeast(1)
-            val h = (box.height - top - bottom - 8).coerceAtLeast(1)
-            paginateNovel(measurer, displayText, bodyStyle, w, h)
+            val side = with(density) { 22.dp.roundToPx() }
+            val top = with(density) { bodyTop.roundToPx() }
+            val bot = with(density) { paginationBottom.roundToPx() }
+            val titleHeight=measurer.measure(AnnotatedString(readingTitle),style=headingStyle,constraints=Constraints(maxWidth=(box.width-side*2).coerceAtLeast(1)),maxLines=3).size.height + with(density) { 16.dp.roundToPx() }
+            paginateNovel(
+                measurer,
+                reading,
+                style,
+                (box.width - side * 2).coerceAtLeast(1),
+                (box.height - top - bot).coerceAtLeast(1),
+                firstHeight=(box.height-top-bot-titleHeight).coerceAtLeast(1),
+            )
         }
     }
-
-    val pageCount = remember(chapterId) { mutableIntStateOf(1) }
-    val pagerState = key(chapterId) {
-        rememberPagerState(initialPage = 0, pageCount = { pageCount.intValue.coerceAtLeast(1) })
-    }
-    val scroll = remember(chapterId) { ScrollState(0) }
-    var restored by remember(chapterId) { mutableStateOf(false) }
-    var lastSaved by remember(chapterId) { mutableIntStateOf(-1) }
-
-    LaunchedEffect(chapterId, leaves.size, vertical, text, scroll.maxValue) {
-        if (text.isBlank()) return@LaunchedEffect
-        if (!vertical && leaves.isNotEmpty()) {
-            pageCount.intValue = leaves.size
-            val at = novelRestorePage(startPage, leaves.size)
-            if (pagerState.currentPage != at) runCatching { pagerState.scrollToPage(at) }
+    val pageCount = leaves.size.coerceAtLeast(1)
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { pageCount })
+    LaunchedEffect(leaves.size, chapterId, text, turn, scroll.maxValue) {
+        if (text.isBlank() || restored) return@LaunchedEffect
+        if (turn == "vertical") {
+            if(startPage>0 && scroll.maxValue==0) kotlinx.coroutines.withTimeoutOrNull(1200) { snapshotFlow { scroll.maxValue }.first { it>0 } }
+            if (scroll.maxValue > 0 && startPage > 0) {
+                scroll.scrollTo((scroll.maxValue.toLong() * startPage.coerceAtMost(1000) / 1000).toInt().coerceIn(0, scroll.maxValue))
+            }
             restored = true
-        } else if (vertical && scroll.maxValue > 0) {
-            val target = ((startPage / 1000f) * scroll.maxValue).toInt()
-            if (target > 0) runCatching { scroll.scrollTo(target) }
-            restored = true
+            return@LaunchedEffect
+        }
+        if (leaves.isEmpty()) return@LaunchedEffect
+        val at = novelRestorePage(startPage, leaves.size)
+        if (at != pagerState.currentPage) runCatching { pagerState.scrollToPage(at) }
+        restored = true
+    }
+    LaunchedEffect(chapterId, text, pagerState.currentPage, scroll.value, scroll.maxValue, turn, restored, loading) {
+        if (text.isBlank() || loading || !restored) return@LaunchedEffect
+        val chapterKey = chapter?.id ?: chapterId
+        if (turn == "vertical") {
+            if (scroll.maxValue <= 0) return@LaunchedEffect
+            onProgress(chapterKey, (scroll.value * 1000L / scroll.maxValue).toInt().coerceIn(0, 1000))
+        } else if (leaves.isNotEmpty()) {
+            onProgress(chapterKey, pagerState.currentPage.coerceIn(0, leaves.lastIndex))
         }
     }
-    LaunchedEffect(vertical, pagerState.currentPage, scroll.value, scroll.maxValue, restored) {
-        if (!restored || text.isBlank() || chapter == null) return@LaunchedEffect
-        val value = if (vertical) {
-            if (scroll.maxValue <= 0) 0 else (scroll.value * 1000L / scroll.maxValue).toInt()
-        } else {
-            pagerState.currentPage
+    val index = chapters.indexOfFirst { it.id == chapter?.id }
+    val clock = remember { mutableStateOf("") }
+    LaunchedEffect(chrome) {
+        while (true) {
+            val cal = java.util.Calendar.getInstance()
+            clock.value = "%02d:%02d".format(cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE))
+            delay(20_000)
         }
-        if (value != lastSaved) {
-            lastSaved = value
-            onProgress(chapter.id, value)
+    }
+    val scope = rememberCoroutineScope()
+    fun setReaderChrome(show:Boolean) {
+        chrome=show
+    }
+    BackHandler {
+        when {
+            catalog -> catalog = false
+            settings -> settings = false
+            chrome -> setReaderChrome(false)
+            else -> onClose()
         }
     }
 
-    fun openChapter(delta: Int) {
-        val next = chapters.getOrNull(chapterAt + delta) ?: return
-        onChapter(next.id)
-    }
-
-    fun turn(delta: Int) {
-        if (vertical) {
-            chrome = true
+    fun turnPage(delta: Int) {
+        if (turn == "vertical") {
+            setReaderChrome(!chrome)
             return
         }
-        if (leaves.isEmpty()) return
-        val target = pagerState.currentPage + delta
-        if (target in leaves.indices) {
-            scope.launch { runCatching { pagerState.scrollToPage(target) } }
-        } else if (delta > 0) {
-            openChapter(1)
-        } else {
-            openChapter(-1)
+        val next = pagerState.currentPage + delta
+        if (next < 0) {
+            chapters.getOrNull(index - 1)?.let { onChapter(it.id) }
+            return
+        }
+        if (leaves.isNotEmpty() && next > leaves.lastIndex) {
+            chapters.getOrNull(index + 1)?.let { onChapter(it.id) }
+            return
+        }
+        scope.launch {
+            runCatching {
+                if (turn == "none") pagerState.scrollToPage(next) else pagerState.animateScrollToPage(next)
+            }
         }
     }
-
-    BackHandler(enabled = chrome || settings || catalog) {
+    fun saveChapter() {
+        val body = text
+        val ch = chapter ?: return
+        if (body.isBlank()) return
+        val dir = java.io.File(context.getExternalFilesDir(null) ?: context.filesDir, "novels/$workId")
+        dir.mkdirs()
+        val safe = ch.title.replace(Regex("""[\\/:*?"<>|]"""), " ").trim().take(40).ifBlank { ch.id }
+        java.io.File(dir, "${ch.index}-$safe.txt").writeText(ch.title + "\n\n" + body)
+        CouiToast.show("本章已下载")
+    }
+    val novelBackdrop = rememberCouiBackdrop()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(bg)
+            .onSizeChanged { box = it },
+    ) {
+        val dim = (1f - bright).coerceIn(0f, 0.65f)
+        Box(Modifier.fillMaxSize().then(if (chrome && useFloatingChrome) Modifier.couiBackdrop(novelBackdrop) else Modifier)) {
         when {
-            settings -> settings = false
-            catalog -> catalog = false
-            else -> chrome = false
-        }
-    }
-
-    val tap = Modifier.pointerInput(vertical, chrome, settings, catalog, leaves.size, chapters.size) {
-        detectTapGestures { offset ->
-            if (settings || catalog) return@detectTapGestures
-            if (chrome) {
-                chrome = false
-                return@detectTapGestures
+            loading -> CouiCircularProgress(Modifier.align(Alignment.Center).size(32.dp))
+            text.isBlank() -> Column(Modifier.align(Alignment.Center).padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Text(err.ifBlank { "未解析到正文" },color=muted,fontSize=15.sp,textAlign=TextAlign.Center)
+                Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    CouiButton("重试", { retry++ }, kind = CouiButtonKind.Primary, compact = true)
+                    CouiButton("返回目录", onClose, compact = true)
+                }
             }
-            if (vertical) {
-                chrome = true
-                return@detectTapGestures
-            }
-            val w = size.width.toFloat().coerceAtLeast(1f)
-            when {
-                offset.x < w * 0.30f -> turn(-1)
-                offset.x > w * 0.70f -> turn(1)
-                else -> chrome = true
-            }
-        }
-    }
-
-    val backdrop = rememberCouiBackdrop()
-    Box(Modifier.fillMaxSize().background(bg).onSizeChanged { box = it }.then(tap)) {
-        when {
-            loading && text.isBlank() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CouiCircularProgress(Modifier.size(28.dp))
-            }
-            text.isBlank() -> Column(
-                Modifier.fillMaxSize().padding(horizontal = 32.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(err.ifBlank { copy.emptyCat }, color = muted, fontSize = 14.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(12.dp))
-                CouiButton("重试", { retry++ }, kind = CouiButtonKind.Secondary, compact = true)
-                Spacer(Modifier.height(10.dp))
-                CouiButton("返回", onClose, kind = CouiButtonKind.Secondary, compact = true)
-            }
-            vertical -> Column(
+            turn == "vertical" -> Column(
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(scroll)
-                    .padding(start = 22.dp, end = 22.dp, top = contentTop, bottom = contentBottom),
+                    .padding(top=bodyTop,bottom=bodyBottom)
+                    .couiVerticalScroll(scroll)
+                    .padding(horizontal = 22.dp)
+                    // 正文区域点按切换菜单：不需要按压反馈。
+                    .clickable(interactionSource = null, indication = null) { setReaderChrome(!chrome) },
             ) {
-                Text(displayText, style = bodyStyle)
-                Spacer(Modifier.height(28.dp))
-                if (chapterAt in 0 until chapters.lastIndex) {
-                    CouiButton("下一章", { openChapter(1) }, Modifier.fillMaxWidth(), kind = CouiButtonKind.Secondary)
-                }
+                Text(readingTitle,style=headingStyle,maxLines=3,overflow=TextOverflow.Ellipsis)
+                Spacer(Modifier.height(16.dp))
+                Text(reading, color = fg, fontSize = fontSp.sp, lineHeight = (fontSp * gap).sp)
             }
             else -> HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize().padding(top = contentTop, bottom = contentBottom),
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                userScrollEnabled = turn != "none" && !chrome,
             ) { page ->
-                Text(
-                    leaves.getOrElse(page) { "" },
-                    style = bodyStyle,
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
-                )
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .pointerInput(page, turn, chrome) {
+                            detectTapGestures { pos ->
+                                if (chrome || catalog || settings) {
+                                    setReaderChrome(false)
+                                    catalog = false
+                                    settings = false
+                                    return@detectTapGestures
+                                }
+                                val x = pos.x / size.width
+                                when {
+                                    x < 0.28f -> turnPage(-1)
+                                    x > 0.72f -> turnPage(1)
+                                    else -> setReaderChrome(true)
+                                }
+                            }
+                        }
+                        .padding(horizontal = 22.dp)
+                        .padding(top=bodyTop,bottom=bodyBottom),
+                ) {
+                    Column(Modifier.layout { measurable,constraints ->
+                        // Toolbars must not redivide the chapter or remove the end
+                        // of the current page. Fit the same full page into the gap.
+                        val normalHeight=(box.height-with(density) { (bodyTop+paginationBottom).roundToPx() }).coerceAtLeast(1)
+                        val scale=if(chrome)(constraints.maxHeight.toFloat()/normalHeight).coerceIn(0.1f,1f) else 1f
+                        val placeable=measurable.measure(constraints.copy(minWidth=constraints.maxWidth,minHeight=normalHeight,maxHeight=normalHeight))
+                        layout(constraints.maxWidth,constraints.maxHeight) {
+                            placeable.placeWithLayer(0,0) {
+                                scaleX=scale
+                                scaleY=scale
+                                transformOrigin=androidx.compose.ui.graphics.TransformOrigin(0.5f,0f)
+                            }
+                        }
+                    }) {
+                    if(page==0) {
+                        Text(readingTitle,style=headingStyle,maxLines=3,overflow=TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    Text(
+                        leaves.getOrNull(page).orEmpty(),
+                        color = fg,
+                        fontSize = fontSp.sp,
+                        lineHeight = (fontSp * gap).sp,
+                    )
+                    }
+                }
             }
         }
-
-        if (chrome || text.isBlank()) {
+        if (eye && !dark) {
+            Box(Modifier.fillMaxSize().background(Color(0x18C47A1A)))
+        }
+        if (dim > 0.01f) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
+        }
+        }
+        if(!chrome) {
+            Row(Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding().height(48.dp).padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically) {
+                IconButton(onClick=onClose) { Icon(CouiIcons.Outlined.Back,contentDescription="返回",tint=muted) }
+                Text(cached?.work?.title.orEmpty(),color=muted,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f).padding(end=16.dp))
+            }
+        }
+        if (!chrome && text.isNotBlank()) {
+            Row(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                val here = if (turn == "vertical") {
+                    val pct = if (scroll.maxValue <= 0) 0 else (scroll.value * 100 / scroll.maxValue)
+                    "$pct%"
+                } else {
+                    "${pagerState.currentPage + 1}/${leaves.size.coerceAtLeast(1)}"
+                }
+                Text(here, color = muted, fontSize = 12.sp)
+                Text(clock.value, color = muted, fontSize = 12.sp)
+            }
+        }
+        val nb = if (useFloatingChrome) novelBackdrop else null
+        if (chrome) {
             ReaderTopBar(
-                backdrop = if (useFloatingChrome) backdrop else null,
-                title = readingTitle.ifBlank { chapter?.title.orEmpty() },
+                backdrop = nb,
+                title = chapter?.title ?: cached?.work?.title.orEmpty(),
                 onBack = onClose,
                 modifier = Modifier.align(Alignment.TopCenter),
             ) {
-                ToolbarTextButton(if (copy.addShelf == "Add to shelf") "Save" else "收藏") { onFolder() }
+                ToolbarTextButton(if (cached?.work?.let { Sites.isNovelSite(it.siteId) } == true) "收藏小说" else "收藏漫画") { onFolder() }
+                ToolbarGap()
+                IconButton(onClick = { saveChapter() }) { Icon(ShuIcons.Download, contentDescription = "下载", tint = CouiTheme.colorScheme.onSurface) }
             }
-        }
-        if (chrome) {
-            ReaderBottomPanel(
-                backdrop = if (useFloatingChrome) backdrop else null,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            ) {
+            ReaderBottomPanel(nb, Modifier.align(Alignment.BottomCenter)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    CouiRoundIcon(ShuIcons.SkipPrev, "上一章", { openChapter(-1) }, enabled = chapterAt > 0)
-                    if (vertical) {
-                        val pct = if (scroll.maxValue <= 0) 0 else (scroll.value * 100 / scroll.maxValue)
-                        PageSlider(
-                            index = pct,
-                            count = 101,
-                            onSeek = { target ->
+                    val prevOn = index > 0
+                    val nextOn = index >= 0 && index < chapters.lastIndex
+                    CouiRoundIcon(ShuIcons.SkipPrev, "上一章", { chapters.getOrNull(index - 1)?.let { onChapter(it.id) } }, enabled = prevOn)
+                    val cur = if (turn == "vertical") {
+                        if (scroll.maxValue <= 0) 0 else ((scroll.value.toFloat() / scroll.maxValue) * 100).toInt()
+                    } else pagerState.currentPage
+                    val total = if (turn == "vertical") 100 else leaves.size.coerceAtLeast(1)
+                    PageSlider(
+                        index = cur.coerceAtLeast(0),
+                        count = total.coerceAtLeast(1),
+                        onSeek = { target ->
+                            if (turn == "vertical") {
                                 scope.launch {
-                                    runCatching { scroll.scrollTo((scroll.maxValue * target / 100f).toInt()) }
+                                    val y = (scroll.maxValue * (target / 100f)).toInt()
+                                    scroll.scrollTo(y.coerceIn(0, scroll.maxValue))
                                 }
-                            },
-                            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                        )
-                    } else {
-                        PageSlider(
-                            index = pagerState.currentPage,
-                            count = leaves.size.coerceAtLeast(1),
-                            onSeek = { target ->
-                                scope.launch { runCatching { pagerState.scrollToPage(target) } }
-                            },
-                            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                        )
-                    }
-                    CouiRoundIcon(
-                        ShuIcons.SkipNext,
-                        "下一章",
-                        { openChapter(1) },
-                        enabled = chapterAt in 0 until chapters.lastIndex,
+                            } else {
+                                scope.launch { runCatching { pagerState.scrollToPage(target.coerceIn(0, leaves.lastIndex.coerceAtLeast(0))) } }
+                            }
+                        },
+                        modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
                     )
+                    CouiRoundIcon(ShuIcons.SkipNext, "下一章", { chapters.getOrNull(index + 1)?.let { onChapter(it.id) } }, enabled = nextOn)
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     ReaderToolCell { ReaderTool(ShuIcons.Rows, "目录", { catalog = true }) }
@@ -4619,77 +4577,97 @@ private fun NovelReaderPane(
                 }
             }
         }
-
         if (catalog) {
-            ChapterCatalogSheet(
-                title = if (uiLang == "en") "Chapters" else if (uiLang == "zh-TW") "章節" else "章节",
-                chapters = chapters,
-                currentId = chapter?.id.orEmpty(),
-                lang = uiLang,
-                onPick = { picked ->
-                    catalog = false
-                    if (picked.id != chapter?.id) onChapter(picked.id)
-                },
-                onDismiss = { catalog = false },
-            )
+            Dialog(
+                onDismissRequest = { catalog = false },
+                title = cached?.work?.title ?: chapter?.title.orEmpty(),
+                message = "目录 · ${chapters.size}",
+                confirmAction = CouiDialogAction(text = "关闭", onClick = { catalog = false }),
+                placement = CouiDialogPlacement.Bottom,
+            ) {
+                val listState = rememberLazyListState(initialFirstVisibleItemIndex = chapters.indexOfFirst { it.id == chapter?.id }.coerceAtLeast(0))
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(horizontal = 8.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    overscrollEffect = rememberCouiOverscrollEffect(),
+                ) {
+                    items(chapters, key = { it.id }) { ch ->
+                        val on = ch.id == chapter?.id
+                        Item(modifier = Modifier.sheetRow(), onClick = {
+                            catalog = false
+                            if (ch.id != chapter?.id) onChapter(ch.id)
+                        }) {
+                            CouiText(text = ch.title, kind = CouiTextKind.PreferenceTitle, color = if (on) CouiTheme.colorScheme.accent else CouiTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start)
+                        }
+                    }
+                }
+            }
         }
-
         if (settings) {
             Dialog(
                 onDismissRequest = { settings = false },
-                confirmAction = CouiDialogAction("完成", { settings = false }),
+                confirmAction = CouiDialogAction(text = "完成", onClick = { settings = false }),
                 placement = CouiDialogPlacement.Bottom,
             ) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 460.dp)
-                        .couiVerticalScroll(rememberScrollState())
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                ) {
-                    Group {
-                        SliderPreference(
-                            value = fontSp.toFloat(),
-                            onValueChange = { v ->
-                                fontSp = v.roundToInt().coerceIn(15, 32)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    SliderPreference(bright, { bright = it }, 0.35f..1f, icon = ShuIcons.Brightness, valueText = "${(bright * 100).roundToInt()}%")
+                    SwitchPreference(eye, { eye = it; prefs.novelEye = it }, "护眼")
+                    Item(trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CouiButton("A-", {
+                                fontSp = (fontSp - 1).coerceAtLeast(16)
                                 prefs.novelFont = fontSp
-                            },
-                            range = 15f..32f,
-                            label = "字号",
-                            valueText = "$fontSp",
-                        )
-                        SliderPreference(
-                            value = gap,
-                            onValueChange = { v ->
-                                gap = v
-                                prefs.novelGap = v
-                            },
-                            range = 1.45f..2.3f,
-                            label = "行距",
-                            valueText = String.format(java.util.Locale.ROOT, "%.2f", gap),
-                        )
-                        SwitchPreference(night, { night = it; prefs.novelNight = it }, "夜间模式")
-                        SwitchPreference(vertical, {
-                            vertical = it
-                            restored = false
-                            prefs.novelTurn = if (it) "vertical" else "page"
-                        }, "上下滚动", summary = "关闭后左右翻页")
-                    }
-                    SmallTitle("背景")
-                    Group {
+                                restored = true
+                            }, compact = true)
+                            CouiText(text = "$fontSp", kind = CouiTextKind.PreferenceValue, modifier = Modifier.widthIn(min = 40.dp))
+                            CouiButton("A+", {
+                                fontSp = (fontSp + 1).coerceAtMost(32)
+                                prefs.novelFont = fontSp
+                                restored = true
+                            }, compact = true)
+                        }
+                    }) { CouiText(text = "字号", kind = CouiTextKind.PreferenceTitle, textAlign = TextAlign.Start) }
+                    SmallTitle("颜色")
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         listOf(
-                            "paper" to "纸张",
-                            "white" to "白色",
-                            "green" to "护眼绿",
-                            "blue" to "淡蓝",
-                            "night" to "深色",
-                        ).forEach { (id, label) ->
-                            RadioButtonPreference(label, tone == id, {
-                                tone = id
-                                prefs.novelTone = id
-                            })
+                            "white" to Color(0xFFF7F7F7),
+                            "paper" to Color(0xFFEFE6C8),
+                            "green" to Color(0xFFDCE8D4),
+                            "blue" to Color(0xFFD5E3F0),
+                            "ink" to Color(0xFF2A2A2A),
+                            "black" to Color(0xFF111111),
+                            "night" to Color(0xFF1C1C1C),
+                        ).forEach { (id, color) ->
+                            val picked = if (night) id == "night" else tone == id
+                            Box(
+                                Modifier
+                                    .size(32.dp)
+                                    .couiPress()
+                                    .clip(CircleShape)
+                                    .background(color)
+                                    .then(if (picked) Modifier.borderTone(CouiTheme.colorScheme.accent) else Modifier.borderTone(CouiTheme.colorScheme.outlineVariant, 1f))
+                                    .couiClickable {
+                                        tone = id
+                                        night = id == "night" || id == "ink" || id == "black"
+                                        prefs.novelTone = id
+                                        prefs.novelNight = night
+                                    },
+                            )
                         }
                     }
+                    SmallTitle("翻页")
+                    CouiTabs(
+                        items = listOf("cover" to "覆盖", "slide" to "平移", "vertical" to "上下", "none" to "无动画"),
+                        selected = turn,
+                        onSelect = {
+                            turn = it
+                            prefs.novelTurn = it
+                            restored = true
+                        },
+                        background = CouiTheme.colorScheme.menuSurface,
+                    )
+                    SliderPreference(gap, { gap = it; prefs.novelGap = it }, 1.45f..2.3f, label = "间距", valueText = String.format(java.util.Locale.ROOT, "%.2f", gap))
                 }
             }
         }
@@ -4701,72 +4679,6 @@ private fun Modifier.borderTone(color: Color, width: Float = 2f): Modifier = thi
         drawCircle(color = color, radius = size.minDimension / 2f - width.dp.toPx() / 2f, style = Stroke(width = width.dp.toPx()))
     },
 )
-
-private fun novelReadingBody(raw: String, title: String): String {
-    val trimmed = raw.trim()
-    if (trimmed.isEmpty()) return trimmed
-    val parts = trimmed.split('\n')
-    val first = parts.first().trim().trimStart('\u3000', ' ')
-    if (first.length > 64) return trimmed
-    val compact = { s: String ->
-        s.replace(Regex("[\\s\\u3000]"), "")
-            .replace(Regex("[（(]第?\\d+\\s*/\\s*\\d+页[）)]"), "")
-            .replace(Regex("[（(]\\d+\\s*/\\s*\\d+[）)]"), "")
-    }
-    val head = compact(first)
-    val want = compact(title)
-    val titled = want.isNotBlank() && head == want || (want.length >= 4 && head.isNotBlank() && (head.startsWith(want) || head.endsWith(want)))
-    if (!titled) return trimmed
-    return parts.drop(1).joinToString("\n").trim()
-}
-
-private fun novelRestorePage(start: Int, pages: Int): Int {
-    if (pages <= 1 || start <= 0) return 0
-    if (start < pages) return start
-    return ((start / 1000f) * (pages - 1)).toInt().coerceIn(0, pages - 1)
-}
-
-private fun paginateNovel(
-    measurer: androidx.compose.ui.text.TextMeasurer,
-    text: String,
-    style: TextStyle,
-    width: Int,
-    height: Int,
-    firstHeight: Int = height,
-): List<String> {
-    if (text.isBlank() || width <= 0 || height <= 0) return listOf(text)
-    val pages = ArrayList<String>()
-    var rest = text.trim()
-    var guard = 0
-    while (rest.isNotEmpty() && guard++ < 800) {
-        var lo = 1
-        var hi = rest.length
-        var fit = 1
-        while (lo <= hi) {
-            val mid = (lo + hi) ushr 1
-            val h = measurer.measure(
-                AnnotatedString(rest.substring(0, mid)),
-                style = style,
-                constraints = Constraints(maxWidth = width),
-            ).size.height
-            if (h <= if(pages.isEmpty())firstHeight else height) {
-                fit = mid
-                lo = mid + 1
-            } else {
-                hi = mid - 1
-            }
-        }
-        if (fit < rest.length) {
-            val slice = rest.substring(0, fit)
-            val nl = slice.lastIndexOf('\n')
-            if (nl >= fit * 0.55) fit = nl + 1
-        }
-        fit = fit.coerceIn(1, rest.length)
-        pages.add(rest.substring(0, fit).trimEnd())
-        rest = rest.substring(fit).trimStart('\n')
-    }
-    return pages.ifEmpty { listOf(text) }
-}
 
 private data class StripCell(
     val key: String,
@@ -4825,9 +4737,11 @@ private fun RemoteReaderPane(
     var followReader by remember(chapterId) { mutableStateOf(false) }
     var jumpPin by remember(workId) { mutableStateOf<String?>(null) }
     var chrome by remember { mutableStateOf(!prefs.reading().fullscreen) }
-    var rotUse by remember { mutableStateOf<String?>(null) }
-    val mode = r.readMode
-    val rot = rotUse ?: r.rotation
+    var modeUse by remember { mutableStateOf("") }
+    var rotUse by remember { mutableStateOf("") }
+    val mode = if (modeUse.isEmpty()) r.readMode else modeUse
+    val rot = if (rotUse.isEmpty()) r.rotation else rotUse
+    var hint by remember(chapterId) { mutableStateOf(if (r.modeHint) modeName(mode, more) else "") }
     var zones by remember(chapterId) { mutableStateOf(r.navOverlay) }
     val focus = remember { FocusRequester() }
     val webtoon = mode == "webtoon" || mode.startsWith("ttb")
@@ -4875,16 +4789,17 @@ private fun RemoteReaderPane(
         else -> 0f
     }
     var settings by remember { mutableStateOf(false) }
+    var modePick by remember { mutableStateOf(false) }
     var rotPick by remember { mutableStateOf(false) }
-    var catalog by remember { mutableStateOf(false) }
+    val presetLabel = if (uiLang == "en") "Default" else if (uiLang == "zh-TW") "預設" else "预设"
 
-    BackHandler(enabled = coverAsk || pageMenu || settings || rotPick || catalog) {
+    BackHandler(enabled = coverAsk || pageMenu || settings || modePick || rotPick) {
         when {
             coverAsk -> coverAsk = false
             pageMenu -> pageMenu = false
             settings -> settings = false
-            rotPick -> rotPick = false
-            else -> catalog = false
+            modePick -> modePick = false
+            else -> rotPick = false
         }
     }
 
@@ -4937,12 +4852,12 @@ private fun RemoteReaderPane(
             if (ch != null && strip.isEmpty()) {
                 seedStrip(ch, pages)
                 if (strip.isNotEmpty()) {
-                    val p = startPage.takeIf { it in pages.indices } ?: 0
+                    val p = startPage.coerceIn(0, pages.lastIndex)
                     index = p
                     viewChapterId = ch.id
                     viewCount = pages.size
                     val at = strip.indexOfFirst { it.chapterId == ch.id && it.page == p }.let { if (it < 0) 0 else it }
-                    if (at > 0) runCatching { listState.scrollToItem(at.coerceAtMost(strip.lastIndex)) }
+                    runCatching { listState.scrollToItem(at.coerceAtMost(strip.lastIndex)) }
                     seeded = true
                     readerReady = true
                 }
@@ -4953,6 +4868,7 @@ private fun RemoteReaderPane(
         loading = pages.isEmpty() && strip.isEmpty()
         err = ""
         val (fresh, e) = withContext(Dispatchers.IO) { Crawler.fetchPages(href) }
+        loading = false
         if (fresh.isNotEmpty()) {
             pages = fresh
             pageCache[chapter?.id ?: chapterId] = fresh
@@ -4967,10 +4883,10 @@ private fun RemoteReaderPane(
             if (ch != null && strip.isEmpty()) {
                 seedStrip(ch, fresh)
                 if (strip.isNotEmpty()) {
-                    val p = startPage.takeIf { it in fresh.indices } ?: 0
+                    val p = startPage.coerceIn(0, fresh.lastIndex)
                     index = p
                     val at = strip.indexOfFirst { it.chapterId == ch.id && it.page == p }.let { if (it < 0) 0 else it }
-                    if (at > 0) runCatching { listState.scrollToItem(at.coerceAtMost(strip.lastIndex)) }
+                    runCatching { listState.scrollToItem(at.coerceAtMost(strip.lastIndex)) }
                     seeded = true
                     readerReady = true
                 }
@@ -4983,9 +4899,12 @@ private fun RemoteReaderPane(
         } else if (pages.isEmpty() && strip.isEmpty()) {
             err = e ?: copy.emptyCat
         }
-        // 先把 strip 铺好再收起 loading，避免「pages 已有、strip 还是空」的窗口里
-        // 一次轻微滑动被当成到底，触发连续追加。
-        loading = false
+    }
+    LaunchedEffect(hint) {
+        if (hint.isNotEmpty()) {
+            delay(1400)
+            hint = ""
+        }
     }
     LaunchedEffect(zones) {
         if (zones && r.navOverlay) {
@@ -5124,9 +5043,6 @@ private fun RemoteReaderPane(
     }
 
     fun loadEdge(forward: Boolean) {
-        // 内容还没铺好时列表是空的，此时任何边缘加载都会误判成「已到末尾」，
-        // 一路把后面的章节追加进来，看着就像直接跳到漫画结尾。
-        if (!readerReady) return
         if (!(webtoon && !verticalPage)) return
         val busy = if (forward) nextBusy else prevBusy
         if (busy.value) return
@@ -5187,7 +5103,7 @@ private fun RemoteReaderPane(
     LaunchedEffect(pages.size, chapterId) {
         if (pages.isEmpty() || readerReady) return@LaunchedEffect
         if (webtoon && !verticalPage) return@LaunchedEffect
-        val p = startPage.takeIf { it in pages.indices } ?: 0
+        val p = startPage.coerceIn(0, pages.lastIndex)
         index = p
         if (pagerState.currentPage != p && p < pagerState.pageCount) {
             runCatching { pagerState.scrollToPage(p) }
@@ -5200,10 +5116,10 @@ private fun RemoteReaderPane(
         val ch = chapter ?: return@LaunchedEffect
         seedStrip(ch, pages)
         if (strip.isEmpty()) return@LaunchedEffect
-        val p = startPage.takeIf { it in pages.indices } ?: 0
+        val p = startPage.coerceIn(0, pages.lastIndex)
         index = p
         val at = strip.indexOfFirst { it.chapterId == ch.id && it.page == p }.let { if (it < 0) 0 else it }
-        if (at > 0) listState.scrollToItem(at)
+        listState.scrollToItem(at)
         seeded = true
         readerReady = true
     }
@@ -5323,15 +5239,10 @@ private fun RemoteReaderPane(
             val ch = viewChapterId.ifBlank { chapter?.id.orEmpty() }
             val size = (strip.firstOrNull { it.chapterId == ch && it.chapterSize > 0 }?.chapterSize ?: pages.size).coerceAtLeast(1)
             val targetPage = i.coerceIn(0, size - 1)
-            val exact = strip.indexOfFirst { it.chapterId == ch && it.page == targetPage }
-            // Trimmed strips may no longer hold the exact cell; fall back to the nearest page of
-            // the same chapter instead of silently ignoring the drag.
-            val near = if (exact >= 0) exact else strip.indexOfFirst { it.chapterId == ch && it.page >= targetPage }
-                .let { if (it >= 0) it else strip.indexOfLast { it.chapterId == ch } }
-            if (exact >= 0 || near >= 0) {
+            val at = strip.indexOfFirst { it.chapterId == ch && it.page == targetPage }
+            if (at >= 0) {
                 index = targetPage
-                val at = if (exact >= 0) exact else near
-                scope.launch { runCatching { listState.scrollToItem(at) } }
+                scope.launch { listState.scrollToItem(at) }
             }
             return
         }
@@ -5341,22 +5252,21 @@ private fun RemoteReaderPane(
         scope.launch {
             runCatching {
                 if (target < pagerState.pageCount) {
-                    // Jump immediately while dragging; animating here made the slider look stuck.
-                    pagerState.scrollToPage(target)
+                    if (r.pageAnim) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
                 }
             }
         }
     }
 
     fun onReaderTap(x: Float, y: Float) {
-        if (chrome || settings || rotPick) {
+        if (chrome || settings || modePick || rotPick) {
             chrome = false
+            modePick = false
             rotPick = false
             return
         }
         val continuous = webtoon && !verticalPage
-        // 连续条漫里单击只负责唤起/隐藏阅读栏，翻页交给滚动，避免想点出菜单时页面跟着滑一下。
-        if (!r.tapTurn || continuous) {
+        if (!r.tapTurn) {
             chrome = true
             return
         }
@@ -5473,7 +5383,7 @@ private fun RemoteReaderPane(
                 lastTapAt = 0L
                 val zNow = zoomNow.value
                 if (kotlin.math.abs(zNow - 1f) > 0.02f) {
-                    val ms = 170
+                    val ms = when (r.tapAnim) { "fast" -> 90; "slow" -> 300; else -> 170 }
                     val from = zNow
                     scope.launch {
                         val anim = Animatable(from)
@@ -5494,7 +5404,7 @@ private fun RemoteReaderPane(
             }
         },
         onLong = { _, y ->
-            if (!settings && !rotPick && !coverAsk) {
+            if (!settings && !modePick && !rotPick && !coverAsk) {
                 chrome = false
                 menuPage = pageAt(y)
                 pageMenu = true
@@ -5560,11 +5470,7 @@ private fun RemoteReaderPane(
             }
 
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                // readerReady 之前列表可能是空的：canScrollForward 会误报「已到底」，
-                // 一点点滑动就会触发连续追加/上一章，直接冲到结尾。
-                if (source != NestedScrollSource.UserInput || !readerReadyNow.value || !hasPages.value || loadingNow.value) {
-                    return Offset.Zero
-                }
+                if (source != NestedScrollSource.UserInput || !hasPages.value || loadingNow.value) return Offset.Zero
                 val atEnd = if (webStrip.value) !listState.canScrollForward else !pagerState.canScrollForward
                 val leftover = kotlin.math.abs(available.x) + kotlin.math.abs(available.y)
                 if (atEnd && leftover > 36f) {
@@ -5768,20 +5674,41 @@ private fun RemoteReaderPane(
                 onSeek = { seek(it) },
                 onPrev = { jumpChapter(false) },
                 onNext = { jumpChapter(true) },
-                onRotate = { rotPick = !rotPick },
-                onSettings = { settings = true; rotPick = false },
-                onCatalog = { catalog = true; rotPick = false },
+                onMode = { modePick = !modePick; rotPick = false },
+                onRotate = { rotPick = !rotPick; modePick = false },
+                onSettings = { settings = true; modePick = false; rotPick = false },
                 backdrop = if (useFloatingChrome) readerBackdrop else null,
+                modeMenu = {
+                    if (modePick) {
+                        ReaderPopupMenu(
+                        spot = it,
+                        options = listOf(
+                            "" to presetLabel,
+                            "ltr" to more.ltr,
+                            "rtl" to more.rtl,
+                            "ttb" to more.ttb,
+                            "webtoon" to more.webtoonMode,
+                            "ttb-slide" to more.ttbSlide,
+                            "ltr-slide" to more.ltrSlide,
+                            "rtl-slide" to more.rtlSlide,
+                        ),
+                        selected = modeUse,
+                        onPick = { modeUse = it },
+                        onDismiss = { modePick = false },
+                    )
+                    }
+                },
                 rotMenu = {
                     if (rotPick) {
                         ReaderPopupMenu(
                         spot = it,
                         options = listOf(
+                            "" to presetLabel,
                             "auto" to more.rotAuto,
                             "portrait" to if (uiLang == "en") "Portrait" else "竖屏",
                             "landscape" to if (uiLang == "en") "Landscape" else "横屏",
                         ),
-                        selected = rot,
+                        selected = rotUse,
                         onPick = { rotUse = it },
                         onDismiss = { rotPick = false },
                     )
@@ -5807,26 +5734,33 @@ private fun RemoteReaderPane(
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
+        if (hint.isNotEmpty()) {
+            Text(
+                hint,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
         if (settings) {
             ReaderSettingsSheet(
                 lang = uiLang,
                 more = more,
                 reading = r,
+                modeUse = modeUse,
+                rotUse = rotUse,
+                onModeUse = { modeUse = it },
+                onRotUse = { rotUse = it },
                 onChange = { patch(it) },
-                onDismiss = { settings = false },
-            )
-        }
-        if (catalog) {
-            ChapterCatalogSheet(
-                title = if (uiLang == "en") "Chapters" else if (uiLang == "zh-TW") "章節" else "章节",
-                chapters = chapters,
-                currentId = chapter?.id.orEmpty(),
-                lang = uiLang,
-                onPick = { picked ->
-                    catalog = false
-                    if (picked.id != chapter?.id) onChapter(picked.id)
+                onApply = {
+                    patch(r.copy(readMode = mode, rotation = rot))
+                    modeUse = ""
+                    rotUse = ""
+                    CouiToast.show(if (uiLang == "en") "Saved as the default" else if (uiLang == "zh-TW") "已儲存為預設" else "已保存为预设")
                 },
-                onDismiss = { catalog = false },
+                onDismiss = { settings = false },
             )
         }
         if (pageMenu) {
@@ -5909,60 +5843,16 @@ private fun readingColorFilter(r: ReadingPrefs): ColorFilter? {
 }
 
 @Composable
-private fun ChapterCatalogSheet(
-    title: String,
-    chapters: List<CachedChapter>,
-    currentId: String,
-    lang: String,
-    onPick: (CachedChapter) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val currentIndex = chapters.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentIndex)
-    Dialog(
-        onDismissRequest = onDismiss,
-        title = title,
-        confirmAction = CouiDialogAction(text = if (lang == "en") "Cancel" else "取消", onClick = onDismiss),
-        placement = CouiDialogPlacement.Bottom,
-    ) {
-        LazyColumn(
-            Modifier.fillMaxWidth().heightIn(max = 520.dp),
-            state = listState,
-            contentPadding = PaddingValues(horizontal = 8.dp),
-        ) {
-            items(chapters.size, key = { chapters[it].id }) { i ->
-                val ch = chapters[i]
-                val on = ch.id == currentId
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .couiClickable { onPick(ch) }
-                        .heightIn(min = 52.dp)
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = on)
-                    Spacer(Modifier.width(16.dp))
-                    CouiText(
-                        text = ch.title,
-                        kind = CouiTextKind.PreferenceTitle,
-                        color = if (on) CouiTheme.colorScheme.accent else CouiTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun ReaderSettingsSheet(
     lang: String,
     more: More,
     reading: ReadingPrefs,
+    modeUse: String,
+    rotUse: String,
+    onModeUse: (String) -> Unit,
+    onRotUse: (String) -> Unit,
     onChange: (ReadingPrefs) -> Unit,
+    onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     fun t(cn: String, tw: String, en: String) = when (lang) {
@@ -5970,16 +5860,32 @@ internal fun ReaderSettingsSheet(
         "zh-TW" -> tw
         else -> cn
     }
+    val preset = t("预设", "預設", "Default")
     var tab by remember { mutableIntStateOf(0) }
     var pick by remember { mutableStateOf<String?>(null) }
     BackHandler(enabled = pick != null) { pick = null }
-    fun labelOf(id: String, opts: List<Pair<String, String>>): String =
-        opts.find { it.first == id }?.second ?: t("默认", "預設", "Default")
-    val navs = listOf("default" to t("默认", "預設", "Default"), "edge" to t("边缘", "邊緣", "Edges"), "l" to "L")
+    val modes = listOf(
+        "" to preset,
+        "ltr" to more.ltr,
+        "rtl" to more.rtl,
+        "ttb" to more.ttb,
+        "webtoon" to more.webtoonMode,
+        "ttb-slide" to more.ttbSlide,
+        "ltr-slide" to more.ltrSlide,
+        "rtl-slide" to more.rtlSlide,
+    )
+    val rots = listOf(
+        "" to preset,
+        "auto" to more.rotAuto,
+        "portrait" to t("竖屏", "豎屏", "Portrait"),
+        "landscape" to t("横屏", "橫屏", "Landscape"),
+    )
+    fun labelOf(id: String, opts: List<Pair<String, String>>) = opts.find { it.first == id }?.second ?: preset
+    val navs = listOf("default" to preset, "edge" to t("边缘", "邊緣", "Edges"), "l" to "L")
     val pads = listOf("none" to more.none, "15" to "15%", "s" to t("小", "小", "Small"), "m" to t("中", "中", "Medium"))
     val bgs = listOf("black" to more.bgBlack, "gray" to more.bgGray, "white" to more.bgWhite)
     val blends = listOf(
-        "default" to t("默认", "預設", "Default"),
+        "default" to preset,
         "multiply" to t("正片叠底", "色彩增值", "Multiply"),
         "screen" to t("滤色", "濾色", "Screen"),
         "overlay" to t("叠加", "疊加", "Overlay"),
@@ -5994,7 +5900,7 @@ internal fun ReaderSettingsSheet(
         val currentPick = pick
         if (currentPick == null) {
             CouiTabs(
-                items = listOf(0 to t("通用", "通用", "General"), 1 to t("滤镜", "濾鏡", "Filter")),
+                items = listOf(0 to t("阅读模式", "閱讀模式", "Reading"), 1 to t("通用", "通用", "General"), 2 to t("滤镜", "濾鏡", "Filter")),
                 selected = tab,
                 onSelect = { tab = it },
                 modifier = Modifier.padding(top = 7.dp),
@@ -6011,6 +5917,8 @@ internal fun ReaderSettingsSheet(
         ) {
             if (currentPick != null) {
                 val spec = when (currentPick) {
+                    "mode" -> Triple(t("阅读模式", "閱讀模式", "Reading mode"), modes, modeUse)
+                    "rot" -> Triple(t("旋转型别", "旋轉型別", "Rotation"), rots, rotUse)
                     "nav" -> Triple(more.navLayout, navs, reading.webtoonNav)
                     "pad" -> Triple(more.sidePad, pads, reading.sidePad)
                     "bg" -> Triple(more.bgColor, bgs, reading.bgColor)
@@ -6020,6 +5928,8 @@ internal fun ReaderSettingsSheet(
                 spec.second.forEach { (id, label) ->
                     RadioButtonPreference(label, spec.third == id, {
                         when (currentPick) {
+                            "mode" -> onModeUse(id)
+                            "rot" -> onRotUse(id)
                             "nav" -> onChange(reading.copy(webtoonNav = id))
                             "pad" -> onChange(reading.copy(sidePad = id))
                             "bg" -> onChange(reading.copy(bgColor = id))
@@ -6028,31 +5938,49 @@ internal fun ReaderSettingsSheet(
                         pick = null
                     })
                 }
-            } else if (tab == 0) {
-                ArrowPreference(more.bgColor, summary = labelOf(reading.bgColor, bgs), onClick = { pick = "bg" })
-                SwitchPreference(reading.showPageNum, { onChange(reading.copy(showPageNum = it)) }, more.showPageNum)
-                SwitchPreference(reading.fullscreen, { onChange(reading.copy(fullscreen = it)) }, more.fullscreen)
-                SwitchPreference(reading.keepScreenOn, { onChange(reading.copy(keepScreenOn = it)) }, more.keepScreenOn)
-                SwitchPreference(reading.chapterTransition, { onChange(reading.copy(chapterTransition = it)) }, more.chapterTransition)
-                SwitchPreference(reading.pageAnim, { onChange(reading.copy(pageAnim = it)) }, more.pageAnim)
-                SmallTitle(t("条漫", "條漫", "Webtoon"))
-                ArrowPreference(more.navLayout, summary = labelOf(reading.webtoonNav, navs), onClick = { pick = "nav" })
-                SwitchPreference(reading.webtoonReverseTap != "none", { onChange(reading.copy(webtoonReverseTap = if (it) "v" else "none")) }, more.reverseTap)
-                ArrowPreference(t("侧边填充", "側邊填充", "Side padding"), summary = labelOf(reading.sidePad, pads), onClick = { pick = "pad" })
-            } else {
-                SwitchPreference(reading.filterOn, { onChange(reading.copy(filterOn = it)) }, t("自定义滤镜", "自訂濾鏡", "Custom filter"))
-                SliderPreference(reading.filterR, { onChange(reading.copy(filterR = it)) }, 0f..255f, label = "R", enabled = reading.filterOn)
-                SliderPreference(reading.filterG, { onChange(reading.copy(filterG = it)) }, 0f..255f, label = "G", enabled = reading.filterOn)
-                SliderPreference(reading.filterB, { onChange(reading.copy(filterB = it)) }, 0f..255f, label = "B", enabled = reading.filterOn)
-                SliderPreference(reading.filterA, { onChange(reading.copy(filterA = it)) }, 0f..255f, label = "A", enabled = reading.filterOn)
-                ArrowPreference(t("滤镜调和模式", "濾鏡調和模式", "Blend mode"), summary = labelOf(reading.filterBlend, blends), onClick = { pick = "blend" })
-                SwitchPreference(reading.grayscale, { onChange(reading.copy(grayscale = it)) }, t("灰度", "灰階", "Grayscale"))
-                SwitchPreference(reading.invert, { onChange(reading.copy(invert = it)) }, t("反转", "反轉", "Invert"))
-                SwitchPreference(reading.brightnessOn, { onChange(reading.copy(brightnessOn = it)) }, t("自定义亮度", "自訂亮度", "Custom brightness"))
-                SliderPreference(reading.brightness, { onChange(reading.copy(brightness = it)) }, -100f..100f, icon = ShuIcons.Brightness, enabled = reading.brightnessOn)
+            } else when (tab) {
+                0 -> {
+                    ArrowPreference(t("适用此系列", "適用於此系列", "Use for this series"), onClick = onApply)
+                    ArrowPreference(t("阅读模式", "閱讀模式", "Reading mode"), summary = labelOf(modeUse, modes), onClick = { pick = "mode" })
+                    ArrowPreference(t("旋转型别", "旋轉型別", "Rotation"), summary = labelOf(rotUse, rots), onClick = { pick = "rot" })
+                    SmallTitle("WEBTOON")
+                    ArrowPreference(t("导航布局", "導航佈局", "Navigation"), summary = labelOf(reading.webtoonNav, navs), onClick = { pick = "nav" })
+                    SwitchPreference(reading.webtoonReverseTap != "none", { onChange(reading.copy(webtoonReverseTap = if (it) "v" else "none")) }, more.reverseTap)
+                    ArrowPreference(t("侧边填充", "側邊填充", "Side padding"), summary = labelOf(reading.sidePad, pads), onClick = { pick = "pad" })
+                }
+                1 -> {
+                    ArrowPreference(more.bgColor, summary = labelOf(reading.bgColor, bgs), onClick = { pick = "bg" })
+                    SwitchPreference(reading.showPageNum, { onChange(reading.copy(showPageNum = it)) }, more.showPageNum)
+                    SwitchPreference(reading.fullscreen, { onChange(reading.copy(fullscreen = it)) }, more.fullscreen)
+                    SwitchPreference(reading.keepScreenOn, { onChange(reading.copy(keepScreenOn = it)) }, more.keepScreenOn)
+                    SwitchPreference(reading.chapterTransition, { onChange(reading.copy(chapterTransition = it)) }, more.chapterTransition)
+                    SwitchPreference(reading.pageAnim, { onChange(reading.copy(pageAnim = it)) }, more.pageAnim)
+                }
+                else -> {
+                    SwitchPreference(reading.filterOn, { onChange(reading.copy(filterOn = it)) }, t("自定义滤镜", "自訂濾鏡", "Custom filter"))
+                    SliderPreference(reading.filterR, { onChange(reading.copy(filterR = it)) }, 0f..255f, label = "R", enabled = reading.filterOn)
+                    SliderPreference(reading.filterG, { onChange(reading.copy(filterG = it)) }, 0f..255f, label = "G", enabled = reading.filterOn)
+                    SliderPreference(reading.filterB, { onChange(reading.copy(filterB = it)) }, 0f..255f, label = "B", enabled = reading.filterOn)
+                    SliderPreference(reading.filterA, { onChange(reading.copy(filterA = it)) }, 0f..255f, label = "A", enabled = reading.filterOn)
+                    ArrowPreference(t("滤镜调和模式", "濾鏡調和模式", "Blend mode"), summary = labelOf(reading.filterBlend, blends), onClick = { pick = "blend" })
+                    SwitchPreference(reading.grayscale, { onChange(reading.copy(grayscale = it)) }, t("灰度", "灰階", "Grayscale"))
+                    SwitchPreference(reading.invert, { onChange(reading.copy(invert = it)) }, t("反转", "反轉", "Invert"))
+                    SwitchPreference(reading.brightnessOn, { onChange(reading.copy(brightnessOn = it)) }, t("自定义亮度", "自訂亮度", "Custom brightness"))
+                    SliderPreference(reading.brightness, { onChange(reading.copy(brightness = it)) }, -100f..100f, icon = ShuIcons.Brightness, enabled = reading.brightnessOn)
+                }
             }
         }
     }
+}
+
+private fun modeName(id: String, more: More) = when (id) {
+    "ltr" -> more.ltr
+    "rtl" -> more.rtl
+    "ttb" -> more.ttb
+    "ttb-slide" -> more.ttbSlide
+    "ltr-slide" -> more.ltrSlide
+    "rtl-slide" -> more.rtlSlide
+    else -> more.webtoonMode
 }
 
 @Composable
@@ -6387,10 +6315,11 @@ internal fun BoxScope.ReaderChrome(
     onSeek: (Int) -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
+    onMode: () -> Unit,
     onRotate: () -> Unit,
     onSettings: () -> Unit,
-    onCatalog: () -> Unit,
     backdrop: CouiBackdrop?,
+    modeMenu: @Composable (ReaderMenuSpot) -> Unit = {},
     rotMenu: @Composable (ReaderMenuSpot) -> Unit = {},
 ) {
     // 记下按钮与底部面板的真实窗口边界，弹出菜单据此定位（见 [ReaderMenuPosition]）。
@@ -6406,6 +6335,7 @@ internal fun BoxScope.ReaderChrome(
         if (panelTop < 0) return
         menu(ReaderMenuSpot(b, panelTop))
     }
+    MenuAt("mode", modeMenu)
     MenuAt("rot", rotMenu)
 
     ReaderTopBar(
@@ -6420,9 +6350,10 @@ internal fun BoxScope.ReaderChrome(
             PageSlider(index, count, onSeek, Modifier.weight(1f).padding(horizontal = 4.dp))
             CouiRoundIcon(ShuIcons.SkipNext, "下一话", onNext)
         }
-        // 三个工具等分面板内宽：目录 / 旋转 / 设置。
+        // 三个工具等分面板内宽（每格 weight(1f)，按钮在格内居中），中间的「旋转」正好在面板中心。
+        // 以前用 SpaceEvenly 分配的是按钮之间的空隙，「阅读模式」比另外两个宽，中心就整体偏左、间距不均。
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            ReaderToolCell { ReaderTool(ShuIcons.Rows, "目录", onCatalog) }
+            ReaderToolCell { ReaderTool(ShuIcons.ReadMode, "阅读模式", onMode, Modifier.toolSpot("mode")) }
             ReaderToolCell { ReaderTool(ShuIcons.Rotate, "旋转", onRotate, Modifier.toolSpot("rot")) }
             ReaderToolCell { ReaderTool(CouiIcons.Outlined.Setting, "设置", onSettings) }
         }
@@ -6439,22 +6370,14 @@ internal fun RowScope.ReaderToolCell(content: @Composable () -> Unit) {
 @Composable
 private fun PageSlider(index: Int, count: Int, onSeek: (Int) -> Unit, modifier: Modifier = Modifier) {
     val last = (count - 1).coerceAtLeast(1)
-    // Track the finger locally so the thumb follows the drag even before the pager/list settles.
-    var drag by remember { mutableStateOf<Float?>(null) }
-    LaunchedEffect(count) { drag = null }
-    val shown = (drag ?: index.toFloat()).coerceIn(0f, last.toFloat())
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         CouiText(text = "${(index + 1).coerceIn(1, count.coerceAtLeast(1))}", kind = CouiTextKind.Description, color = CouiTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 28.dp), textAlign = TextAlign.Center)
         com.itos.coui.slider.Slider(
             modifier = Modifier.weight(1f),
-            value = shown,
-            onValueChange = { v ->
-                drag = v
-                onSeek(v.roundToInt().coerceIn(0, last))
-            },
+            value = index.coerceIn(0, last).toFloat(),
+            onValueChange = { onSeek(it.roundToInt().coerceIn(0, last)) },
             valueRange = 0f..last.toFloat(),
             enabled = count > 1,
-            onValueChangeFinished = { drag = null },
         )
         CouiText(text = "${count.coerceAtLeast(1)}", kind = CouiTextKind.Description, color = CouiTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 28.dp), textAlign = TextAlign.Center)
     }
@@ -6693,7 +6616,6 @@ internal fun IntroPane(
     copy: Copy,
     onBack: () -> Unit,
     onNotes: () -> Unit,
-    onCheckUpdate: () -> Unit,
 ) {
     val context = LocalContext.current
     val link = "https://t.me/shumanyu1"
@@ -6740,11 +6662,6 @@ internal fun IntroPane(
             item {
                 Group(title = "软件功能") {
                     ArrowPreference(
-                        title = "检查更新",
-                        summary = installedVersion(context),
-                        onClick = onCheckUpdate,
-                    )
-                    ArrowPreference(
                         title = "更新日志",
                         summary = installedVersion(context),
                         onClick = onNotes,
@@ -6758,273 +6675,88 @@ internal fun IntroPane(
 
 private fun installedVersion(context:Context):String = runCatching {
     context.packageManager.getPackageInfo(context.packageName,0).versionName.orEmpty()
-}.getOrDefault("0.1.4beta")
-
-private data class UpdateSection(val title: String, val items: List<String>)
-
-@Composable
-private fun AppUpdateDialog(release: GitHubRelease, updater: AppUpdateController) {
-    val accent = CouiTheme.colorScheme.accent
-    val downloading = updater.downloading
-    val error = updater.downloadError
-    val progress = updater.progress
-    val sections = remember(release.notes) { parseUpdateSections(release.notes) }
-    Dialog(
-        onDismissRequest = { if (!downloading) updater.later() },
-        title = "发现新版本 ${release.version}",
-        confirmAction = CouiDialogAction(
-            text = when {
-                downloading -> "取消下载"
-                error.isNotBlank() -> "重试"
-                else -> "下载并安装"
-            },
-            onClick = { if (downloading) updater.cancelDownload() else updater.startDownload() },
-            style = CouiDialogActionStyle.Primary,
-            colors = CouiDialogDefaults.primaryActionColors(accent),
-        ),
-        dismissAction = CouiDialogAction(text = "稍后", onClick = { if (!downloading) updater.later() }),
-        placement = CouiDialogPlacement.Bottom,
-    ) {
-        Column(Modifier.fillMaxWidth()) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 400.dp)
-                    .couiVerticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
-            ) {
-                sections.forEach { section ->
-                    Text(
-                        section.title,
-                        style = AppTheme.textStyles.title2,
-                        color = CouiTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
-                    )
-                    section.items.forEach { item ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                            Text(
-                                "•",
-                                color = CouiTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
-                                fontSize = 14.sp,
-                                lineHeight = 22.sp,
-                            )
-                            Spacer(Modifier.width(7.dp))
-                            Text(
-                                item,
-                                fontSize = 14.sp,
-                                lineHeight = 22.sp,
-                                color = CouiTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                }
-            }
-            if (downloading) {
-                Spacer(Modifier.height(10.dp))
-                CouiLinearProgress(progress, Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp))
-            }
-            if (error.isNotBlank() && !downloading) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    error,
-                    color = CouiTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
-            }
-        }
-    }
-}
-
-/** 把 Release 正文拆成「分组 + 条目」，弹窗按分区标题和圆点列表显示。 */
-private fun parseUpdateSections(raw: String): List<UpdateSection> {
-    val sections = ArrayList<UpdateSection>()
-    var title = "更新内容"
-    var items = ArrayList<String>()
-    fun flush() {
-        if (items.isNotEmpty()) {
-            sections.add(UpdateSection(title, items.toList()))
-            items = ArrayList()
-        }
-    }
-    raw.lineSequence().forEach { line ->
-        val t = line.trim()
-        when {
-            t.startsWith("<!--") -> Unit
-            t.startsWith("##") -> {
-                flush()
-                title = t.trimStart('#').trim().ifBlank { "更新内容" }
-            }
-            t.startsWith("- ") -> items.add(t.removePrefix("- ").trim())
-            t.startsWith("* ") -> items.add(t.removePrefix("* ").trim())
-            t.isBlank() -> Unit
-            else -> items.add(t)
-        }
-    }
-    flush()
-    if (sections.isEmpty()) {
-        sections.add(
-            UpdateSection(
-                "更新内容",
-                listOf(raw.trim().ifBlank { "新版已发布，下载后覆盖安装即可保留数据。" }),
-            ),
-        )
-    }
-    return sections
-}
+}.getOrDefault("0.1.2")
 
 @Composable
 private fun NotesPane(lang: String, onBack: () -> Unit) {
     val context=LocalContext.current
     val title=if(lang=="en")"What's new" else "更新日志"
-    val releases = listOf(
-        "0.1.4beta" to listOf(
-            "新增" to listOf(
-                "书城列表支持分页，漫画/小说滑到底自动加载下一页。",
-            ),
-            "修复" to listOf(
-                "和图书章节显示「未解析到正文」。",
-            ),
-            "优化" to listOf(
-                "封面清晰度优化：640px 解码、ARGB_8888、小图放大、高质量采样。",
-                "更新弹窗标题恢复为「发现新版本 x.x.x」，日志改为分组 + 圆点排版。",
-            ),
+    val v010 = listOf(
+        "新增" to listOf(
+            "全新 COUI 风格界面，整体使用 COUI-Kit 重做：搜索框、设置分组、弹窗与输入框、滑块/开关/勾选/单选、分类标签、列表回弹与按压动效换用 COUI 官方组件；按钮、轻提示、进度、空状态、下拉刷新、阅读器工具条、平板侧栏与图标按 COUI 设计语言重绘；主题色改为蓝色。",
+            "拷贝漫画书源。",
+            "一镜到底展开动画：打开书籍、功能和设置页面时，页面从点击处展开，返回时收回原位。",
+            "书城、书架、历史常驻搜索框，点开进入独立搜索页。",
         ),
-        "0.1.3" to listOf(
-            "新增" to listOf(
-                "新增禁漫天堂、爱看韩漫书源。",
-                "新增和图书小说源。",
-                "拷贝漫画书源。",
-                "漫画阅读页新增章节目录。",
-                "漫画详情页目录支持正序/倒序切换。",
-                "UI 全面采用 COUI 重构。",
-                "一镜到底展开动画：打开书籍、功能和设置页面时，页面从点击处展开，返回时收回原位。",
-                "书城、书架、历史常驻搜索框，点开进入独立搜索页。",
-                "新增应用内检查更新、下载 APK 并拉起系统安装。",
-            ),
+        "优化" to listOf(
+            "全新启动图标。",
+            "右上角按钮改为悬浮样式，图标重新绘制。",
+            "更多菜单重新设计。",
+            "底栏加大，四个图标重绘，选中时显示实心图标。",
+            "弹窗出现时底栏自动隐藏，关闭后从底部弹回。",
+            "空状态文案更新。",
+            "首次打开即提示授权，提示框在屏幕正中。",
+            "存储空间清理更彻底。",
+            "阅读设置精简。",
+            "更新日志重写。",
+        ),
+        "修复" to listOf(
+            "书城切换书源时闪退。",
+        ),
+        "移除" to listOf(
+            "笔趣阁（小说源后续再接入）。",
+            "Monet 取色。",
+            "实验室与内置浏览器。",
+            "开源声明。",
+            "网站管理与添加网站。",
+            "清除 Cookies。",
+            "阅读设置里的双页拆分、长按弹出选单、锁定横竖屏。",
+        ),
+    )
+    val releases = listOf(
+        "0.1.2" to listOf(
             "修复" to listOf(
-                "搜索未跟随当前书源。",
-                "从漫画详情返回搜索页会重新加载。",
-                "部分漫画图片错位。",
-                "阅读时拖动进度条没反应。",
-                "连续条漫单击唤出工具栏时页面跟着滑动。",
-                "漫画加载中轻微滑动会直接跳到结尾。",
                 "存储空间清理闪退。",
                 "保存反馈日志闪退。",
                 "创建备份闪退。",
-                "存储空间清理完成后闪退。",
-                "书城分类标签显示错位。",
-                "书城切换书源时闪退。",
-                "和图书章节正文解析失败。",
             ),
             "优化" to listOf(
-                "书架默认改为紧凑网格显示。",
-                "适配底栏宽度。",
-                "一镜到底动画更顺滑。",
-                "章节目录改为居中排版，去掉序号、总数与分割线。",
-                "章节目录改为与 COUI 选择弹窗一致的单选行排版。",
-                "阅读页工具精简为目录、旋转、设置。",
-                "阅读设置精简：保留通用与滤镜，条漫相关设置并入通用。",
-                "更新日志按版本分区显示。",
-                "小说阅读页改用 COUI 组件重写。",
-                "适配 Monet 主题图标。",
                 "书城搜索改为右上角放大镜入口。",
                 "预测性返回默认开启，移除开关。",
                 "存储空间改为缓存与下载两项，下载可一键清理。",
                 "漫画阅读页长按菜单显示优化。",
                 "阅读器工具栏弹出菜单对齐所点按钮。",
                 "按压效果统一为 COUI 样式，去除按压黑色描边。",
+            ),
+            "移除" to listOf(
+                "移除漫画阅读裁边功能。",
+            ),
+        ),
+        "0.1.1" to listOf(
+            "修复" to listOf(
+                "存储空间清理完成后闪退。",
+                "书城分类标签显示错位。",
+            ),
+            "优化" to listOf(
                 "底栏恢复为之前的尺寸。",
                 "书架、历史搜索改为右上角放大镜入口。",
                 "一镜到底动画全程带圆角。",
                 "书城搜索框缩小并移到顶栏。",
-                "全新启动图标。",
-                "右上角按钮改为悬浮样式，图标重新绘制。",
-                "更多菜单重新设计。",
-                "底栏加大，四个图标重绘，选中时显示实心图标。",
-                "弹窗出现时底栏自动隐藏，关闭后从底部弹回。",
-                "空状态文案更新。",
-                "首次打开即提示授权，提示框在屏幕正中。",
-                "存储空间清理更彻底。",
-                "阅读设置精简。",
-                "更新日志重写。",
-                "软件介绍改为关于，并在更新日志上方新增检查更新入口。",
-            ),
-            "移除" to listOf(
-                "阅读模式选择（阅读页工具栏与设置里的预设阅读模式）。",
-                "阅读模式提示浮层。",
-                "点击动画设置。",
-                "漫画阅读裁边功能。",
-                "笔趣阁。",
-                "Monet 取色。",
-                "实验室与内置浏览器。",
-                "开源声明。",
-                "网站管理与添加网站。",
-                "清除 Cookies。",
-                "阅读设置里的双页拆分、长按弹出选单、锁定横竖屏。",
             ),
         ),
+        "0.1.0" to v010,
     )
     Scaffold(topBar={SubTopBar(title,onBack,BarTitle.End)}) { padding ->
         LazyColumn(overscrollEffect = rememberCouiOverscrollEffect(), contentPadding=padding) {
             item {
                 Group {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-                        val currentVersion = installedVersion(context)
-                        Text(
-                            "当前版本 $currentVersion",
-                            color = AppTheme.colorScheme.onSurfaceVariantSummary,
-                            fontSize = 13.sp,
-                        )
-                        releases.forEachIndexed { index, (version, groups) ->
-                            if (index > 0) {
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 16.dp)
-                                        .height(1.dp)
-                                        .background(CouiTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-                                )
-                            }
-                            Column(Modifier.fillMaxWidth().padding(top = if (index == 0) 14.dp else 0.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        "版本 $version",
-                                        style = AppTheme.textStyles.title1,
-                                        color = AppTheme.colorScheme.onSurface,
-                                    )
-                                    if (version == currentVersion) {
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(
-                                            "当前",
-                                            color = AppTheme.colorScheme.primary,
-                                            fontSize = 11.sp,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(50))
-                                                .background(AppTheme.colorScheme.primary.copy(alpha = 0.12f))
-                                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                                        )
-                                    }
-                                }
-                                groups.forEach { (head, items) ->
-                                    Text(
-                                        head,
-                                        style = AppTheme.textStyles.title2,
-                                        modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
-                                    )
-                                    items.forEach { text ->
-                                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                                            Text(
-                                                "•",
-                                                color = AppTheme.colorScheme.onSurfaceVariantSummary,
-                                                fontSize = 14.sp,
-                                                lineHeight = 22.sp,
-                                            )
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(text, fontSize = 14.sp, lineHeight = 22.sp)
-                                        }
-                                    }
-                                }
+                    Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Text("当前版本 ${installedVersion(context)}",color=AppTheme.colorScheme.onSurfaceVariantSummary)
+                        releases.forEach { (version, groups) ->
+                            Text("版本 $version", style = AppTheme.textStyles.title1)
+                            groups.forEach { (head, items) ->
+                                Text(head, style = AppTheme.textStyles.title2)
+                                items.forEach { text -> Text("· $text", fontSize = 14.sp, lineHeight = 22.sp) }
                             }
                         }
                     }
@@ -7147,6 +6879,10 @@ private fun PageImage(
     }
 }
 
+private val coverRam = object : android.util.LruCache<String, android.graphics.Bitmap>(16 * 1024) {
+    override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
+}
+
 private fun shrinkCover(src: android.graphics.Bitmap, maxPx: Int): android.graphics.Bitmap {
     val max = maxOf(src.width, src.height)
     if (max <= maxPx) return src
@@ -7187,12 +6923,12 @@ private fun SmartCover(
     fallbackTitle: String = "",
 ) {
     val context = LocalContext.current
-    var bmp by remember(src) { mutableStateOf(CoverLoader.peek(src)) }
+    var bmp by remember(src) { mutableStateOf(coverRam.get(src) ?: Crawler.peekCover(src)) }
     var failed by remember(src) { mutableStateOf(false) }
     var retryImage by remember(src) { mutableIntStateOf(0) }
     LaunchedEffect(src,retryImage) {
         failed=false
-        val hit = CoverLoader.peek(src)
+        val hit = coverRam.get(src) ?: Crawler.peekCover(src)
         if (hit != null) {
             bmp = hit
             return@LaunchedEffect
@@ -7210,18 +6946,19 @@ private fun SmartCover(
                 else -> ""
             }
             when {
-                remote.isNotEmpty() -> if (retryImage > 0) CoverLoader.refresh(remote) else CoverLoader.await(remote)
+                remote.isNotEmpty() -> if(retryImage>0)Crawler.downloadBitmap(remote,force=true) else Crawler.awaitCover(remote)
                 path.isNotEmpty() -> decodeCoverFile(path, 480)
                 else -> null
             }
         }
         if (decoded != null) {
+            coverRam.put(src, decoded)
             bmp = decoded
         } else failed=true
     }
     val shot = remember(bmp) { bmp?.asImageBitmap() }
     if (shot != null) {
-        Image(bitmap = shot, contentDescription = null, modifier = modifier, contentScale = contentScale, filterQuality = FilterQuality.High)
+        Image(bitmap = shot, contentDescription = null, modifier = modifier, contentScale = contentScale)
         if (onReady != null) SideEffect { onReady() }
     } else if (fallbackTitle.isNotBlank()) {
         NovelCoverPlate(fallbackTitle, modifier)
@@ -7269,8 +7006,6 @@ private fun coverOf(id: String, crawled: List<CrawledWork>): String {
     val disk = LocalStore.loadWork(id)?.work?.cover.orEmpty()
     val local = listOf(listed, disk).firstOrNull { it.startsWith("/") || it.startsWith("file:") }
     if (!local.isNullOrBlank()) return local
-    val cat = catalog.find { it.id == id }?.cover.orEmpty()
-    if (cat.isNotBlank()) return cat
     return listed.ifBlank { disk }
 }
 
@@ -7495,17 +7230,5 @@ private fun FontPane(
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
-}
-
-internal fun favoriteTags(work: CrawledWork): List<String> =
-    (work.tags + work.genres.split(Regex("""[,，、/|\s]+""")))
-        .map { it.trim() }.filter { it.isNotBlank() && it !in setOf("推荐","推薦","全部","搜索","其他","小说","漫画") && !it.startsWith("__") }.distinct()
-
-internal fun normalizedNovelChapterTitle(title:String,index:Int,body:String=""):String {
-    val clean=title.trim().replace(Regex("""^\d+\s+(?=第)"""),"")
-    val heading=if(clean.isBlank() || clean.all { it.isDigit() }) "第${clean.toIntOrNull() ?: (index+1)}章" else clean
-    val first=body.trim().lineSequence().firstOrNull().orEmpty().trim().trimStart('　')
-    val generic=Regex("""^第[零〇一二三四五六七八九十百千万两\d\s]+[章节回]$""")
-    return if(generic.matches(heading) && first.length in 3..70 && first.startsWith(heading))first else heading
 }
 

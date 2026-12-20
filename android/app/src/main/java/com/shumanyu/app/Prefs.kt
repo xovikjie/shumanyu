@@ -15,7 +15,7 @@ data class BookFolder(
 data class ShelfOpts(
     val sort: String = "acquired",
     val asc: Boolean = false,
-    val layout: String = "compact",
+    val layout: String = "list",
     val fDl: Boolean = false,
     val fUnread: Boolean = false,
     val fDone: Boolean = false,
@@ -44,7 +44,6 @@ class Prefs(context: Context) {
         migrateFavorites102()
         migrateV22()
         migrateCopyOnly010()
-        migrateShelfCompact()
         p.edit().remove("xiu2SourcesImportedV1").apply()
         context.getSharedPreferences("novel_source_settings", Context.MODE_PRIVATE).edit().clear().apply()
         p.edit()
@@ -63,32 +62,20 @@ class Prefs(context: Context) {
     }
 
     /**
-     * 0.1.0: 拷贝漫画 became the only source. Drop the old 笔趣阁 listing cache; shelf and
-     * history entries are kept untouched. 0.1.3beta re-adds 禁漫天堂 / 爱看韩漫, so their
-     * saved works stay in place.
+     * 0.1.0: 拷贝漫画 is the only source. Drop the old 笔趣阁 listing cache and point the
+     * store at 拷贝漫画; shelf and history entries are kept untouched.
      */
     private fun migrateCopyOnly010() {
         if (p.getBoolean("copyOnly010", false)) return
         runCatching { LocalStore.dropListing("biquge") }
-        p.edit().putBoolean("copyOnly010", true).apply()
-    }
-
-    /** 0.1.3beta: 书架默认改为紧凑网格卡片视图，旧版本存下的列表布局迁移一次。 */
-    private fun migrateShelfCompact() {
-        if (p.getBoolean("shelfCompact1", false)) return
-        val raw = p.getString("shelfUi", "") ?: ""
-        if (raw.isBlank()) {
-            p.edit().putBoolean("shelfCompact1", true).apply()
-            return
-        }
-        runCatching {
-            val o = JSONObject(raw)
-            if (o.optString("layout", "list") == "list") {
-                o.put("layout", "compact")
-                p.edit().putString("shelfUi", o.toString()).apply()
-            }
-        }
-        p.edit().putBoolean("shelfCompact1", true).apply()
+        // Titles from the removed adult engines (JM / IKAN / JJ / ALBUM) were always hidden; drop them.
+        fun retired(id: String) = id.startsWith("jm") || id.startsWith("ik") || id.startsWith("jj") || id.startsWith("ab")
+        library = library.filterNot(::retired)
+        favorites = favorites.filterNot(::retired)
+        history = history.filterNot(::retired)
+        progress = progress.filterKeys { !retired(it) }
+        folders = folders.map { f -> f.copy(books = f.books.filterNot(::retired)) }
+        p.edit().putString("lastSiteId", Sites.COPY).putBoolean("copyOnly010", true).apply()
     }
 
     fun openStoreOnFirstLaunch(): Boolean {
@@ -169,6 +156,17 @@ class Prefs(context: Context) {
         get() = p.getBoolean("peekGuard", false)
         set(v) {
             p.edit().putBoolean("peekGuard", v).apply()
+        }
+
+    /**
+     * Master switch for the adult sources (禁漫天堂 / 漫小肆韩漫). Default
+     * false: the adult sites are not listed in the store, not searched and
+     * never fetched until the user turns this on in settings.
+     */
+    var adultSourcesEnabled: Boolean
+        get() = p.getBoolean("adultSourcesEnabled", false)
+        set(v) {
+            p.edit().putBoolean("adultSourcesEnabled", v).apply()
         }
 
     var fontGear: String
@@ -270,7 +268,7 @@ class Prefs(context: Context) {
                 ShelfOpts(
                     sort = o.optString("sort", "acquired"),
                     asc = o.optBoolean("asc", false),
-                    layout = o.optString("layout", "compact"),
+                    layout = o.optString("layout", "list"),
                     fDl = o.optBoolean("fDl", false),
                     fUnread = o.optBoolean("fUnread", false),
                     fDone = o.optBoolean("fDone", false),
@@ -368,25 +366,35 @@ class Prefs(context: Context) {
         p.edit().putString("readChapters", next.joinToString("\n")).apply()
     }
 
-    /** Built-in comic sources; only their last error and item count are persisted. */
+    /** Built-in sources: 拷贝漫画 is always on; JM / IKAN are adult sources
+     *  and stay disabled unless the user enabled them (their enabled state
+     *  and last error / item count are persisted per site). */
     fun webSites(): List<WebSite> {
-        if (lastSiteId != Sites.COPY && lastSiteId != Sites.JM && lastSiteId != Sites.IKAN &&
-            lastSiteId != Sites.HETUSHU && lastSiteId != Sites.NOVEL
-        ) {
-            lastSiteId = Sites.COPY
-        }
+        val adultOk = adultSourcesEnabled
+        if (lastSiteId != Sites.COPY && lastSiteId != Sites.NOVEL &&
+            !(adultOk && (lastSiteId == Sites.JM || lastSiteId == Sites.IKAN))
+        ) lastSiteId = Sites.COPY
         val saved = runCatching {
             val arr = JSONArray(p.getString("webSites", "[]") ?: "[]")
             (0 until arr.length()).map { arr.getJSONObject(it) }
         }.getOrDefault(emptyList())
-        return Sites.defaults.filter { RemoteConfig.sourcesEnabled(it.id) }.map { base ->
-            val s = saved.firstOrNull { it.optString("id") == base.id }
-            base.copy(
-                enabled = true,
-                lastError = s?.optString("lastError").orEmpty(),
-                itemCount = s?.optInt("itemCount") ?: 0,
-            )
-        }
+        fun savedFor(id: String) = saved.firstOrNull { it.optString("id") == id }
+        val copy = Sites.copySite.copy(
+            enabled = true,
+            lastError = savedFor(Sites.COPY)?.optString("lastError").orEmpty(),
+            itemCount = savedFor(Sites.COPY)?.optInt("itemCount") ?: 0,
+        )
+        val jm = Sites.jmSite.copy(
+            enabled = adultOk && (savedFor(Sites.JM)?.optBoolean("enabled") ?: false),
+            lastError = savedFor(Sites.JM)?.optString("lastError").orEmpty(),
+            itemCount = savedFor(Sites.JM)?.optInt("itemCount") ?: 0,
+        )
+        val ikan = Sites.ikanSite.copy(
+            enabled = adultOk && (savedFor(Sites.IKAN)?.optBoolean("enabled") ?: false),
+            lastError = savedFor(Sites.IKAN)?.optString("lastError").orEmpty(),
+            itemCount = savedFor(Sites.IKAN)?.optInt("itemCount") ?: 0,
+        )
+        return listOf(copy, jm, ikan)
     }
 
     fun setWebSites(list: List<WebSite>) {

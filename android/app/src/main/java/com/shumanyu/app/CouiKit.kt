@@ -82,7 +82,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.window.DialogProperties
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.dialog.CouiDialogAction
@@ -740,23 +739,23 @@ fun CouiDangerFab(icon: ImageVector, label: String, onClick: () -> Unit, modifie
  */
 @Composable
 internal fun NavigationBarStandIn(items: List<Triple<String, ImageVector, ImageVector>>, selectedIndex: Int, onSelection: (Int) -> Unit) {
-    Box(Modifier.zIndex(1f).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 22.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.zIndex(1f).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().shadow(16.dp, CouiCapsuleShape).clip(CouiCapsuleShape).background(Color(if (CouiTheme.isDark) 0xE62A2A2A else 0xE6F0F0F0))
-                .height(58.dp).fillMaxWidth().padding(horizontal = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.shadow(16.dp, CouiCapsuleShape).clip(CouiCapsuleShape).background(Color(if (CouiTheme.isDark) 0xE62A2A2A else 0xE6F0F0F0))
+                .height(56.dp).fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEachIndexed { index, (title, outlined, filled) ->
                 val on = index == selectedIndex
-                val tint = CouiTheme.colorScheme.onSurface.copy(alpha = if (on) 0.92f else 0.66f)
+                val tint = CouiTheme.colorScheme.onSurface.copy(alpha = if (on) 0.9f else 0.72f)
                 Column(
-                    Modifier.weight(1f).height(48.dp).couiClickable { onSelection(index) }.padding(top = 5.dp),
+                    Modifier.weight(1f).height(48.dp).couiClickable { onSelection(index) }.padding(top = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(if (on) filled else outlined, contentDescription = title, tint = tint, modifier = Modifier.size(25.dp))
+                    Icon(if (on) filled else outlined, contentDescription = title, tint = tint, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.height(2.dp))
-                    BasicText(title, style = androidx.compose.ui.text.TextStyle(color = tint, fontSize = 11.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = 1)
+                    BasicText(title, style = androidx.compose.ui.text.TextStyle(color = tint, fontSize = 10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), maxLines = 1)
                 }
             }
         }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.shumanyu.app"
         minSdk = 34
         targetSdk = 37
-        versionCode = 20
-        versionName = "0.1.4beta"
+        versionCode = 7
+        versionName = "0.1.2"
         ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -23,17 +23,11 @@ android {
             enableV2Signing = true
             enableV3Signing = true
         }
-        create("release") {
-            // 发布签名在本地 signing.properties 中配置，仓库不保存密钥。
-            enableV1Signing = true
-            enableV2Signing = true
-            enableV3Signing = true
-        }
     }
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -50,11 +44,6 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-    }
-    lint {
-        // Release builds are validated by the unit tests; lint stays available on demand.
-        checkReleaseBuilds = false
-        abortOnError = false
     }
 }
 
@@ -76,12 +65,13 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
 
-    implementation("org.jsoup:jsoup:1.18.3")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.navigationevent:navigationevent-android:1.2.0")
     implementation("androidx.navigationevent:navigationevent-compose-android:1.2.0")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // HTML sources (JM / IKAN) are parsed with Jsoup; GitHubUpdates no longer uses it.
+    implementation("org.jsoup:jsoup:1.18.3")
     val couiVersion = "0.0.1-alpha9"
     implementation("io.github.itoseo:coui:$couiVersion")
     implementation("io.github.itoseo:coui-icons:$couiVersion")

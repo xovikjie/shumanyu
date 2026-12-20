@@ -1,52 +1,30 @@
 package com.shumanyu.app
 
-import com.itos.coui.scroll.couiVerticalScroll
 
 import com.itos.coui.scroll.rememberCouiOverscrollEffect
 
 import com.itos.coui.layout.Group
 
-import androidx.activity.compose.BackHandler
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.CouiDialogPlacement
 import com.itos.coui.theme.CouiTheme
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 data class ReadingPrefs(
     val readMode: String = "webtoon",
@@ -228,13 +206,26 @@ fun ReadingPane(prefs: Prefs, lang: String, onBack: () -> Unit) {
         prefs.setReading(next)
     }
     var pick by remember { mutableStateOf<String?>(null) }
-    val preset = if (lang == "en") "Default" else if (lang == "zh-TW") "預設" else "默认"
+    val modes = listOf(
+        "ltr" to more.ltr,
+        "rtl" to more.rtl,
+        "ttb" to more.ttb,
+        "webtoon" to more.webtoonMode,
+        "ttb-slide" to more.ttbSlide,
+        "ltr-slide" to more.ltrSlide,
+        "rtl-slide" to more.rtlSlide,
+    )
+    fun modeLabel(id: String) = modes.find { it.first == id }?.second ?: more.webtoonMode
+    val preset = if (lang == "en") "Default" else if (lang == "zh-TW") "預設" else "预设"
     fun named(id: String, vararg opts: Pair<String, String>) = opts.find { it.first == id }?.second ?: preset
     Box(Modifier.fillMaxSize()) {
         Scaffold(topBar = { SubTopBar(more.reading, onBack, BarTitle.End) }) { padding ->
             LazyColumn(overscrollEffect = rememberCouiOverscrollEffect(), contentPadding = padding, modifier = Modifier.fillMaxSize()) {
                 item {
                     Group {
+                        ArrowPreference(more.readMode, summary = modeLabel(r.readMode), onClick = { pick = "mode" })
+                        ArrowPreference(more.tapAnim, summary = named(r.tapAnim, "normal" to more.animNormal, "fast" to if (lang == "en") "Fast" else "快", "slow" to if (lang == "en") "Slow" else "慢"), onClick = { pick = "anim" })
+                        SwitchPreference(checked = r.modeHint, onCheckedChange = { save(r.copy(modeHint = it)) }, title = more.modeHint, summary = more.modeHintSum)
                         SwitchPreference(checked = r.navOverlay, onCheckedChange = { save(r.copy(navOverlay = it)) }, title = more.navOverlay, summary = more.navOverlaySum)
                         SwitchPreference(checked = r.pageAnim, onCheckedChange = { save(r.copy(pageAnim = it)) }, title = more.pageAnim)
                     }
@@ -289,12 +280,14 @@ fun ReadingPane(prefs: Prefs, lang: String, onBack: () -> Unit) {
             }
         }
         when (pick) {
+            "mode" -> CouiChoiceDialog(more.readMode, modes, r.readMode, onPick = { save(r.copy(readMode = it)) }, onDismiss = { pick = null })
+            "anim" -> CouiChoiceDialog(more.tapAnim, listOf("normal" to more.animNormal, "fast" to "快", "slow" to "慢"), r.tapAnim, onPick = { save(r.copy(tapAnim = it)) }, onDismiss = { pick = null })
             "rot" -> CouiChoiceDialog(more.rotation, listOf("auto" to more.rotAuto, "portrait" to "竖屏", "landscape" to "横屏"), r.rotation, onPick = { save(r.copy(rotation = it)) }, onDismiss = { pick = null })
             "bg" -> CouiChoiceDialog(more.bgColor, listOf("black" to more.bgBlack, "white" to more.bgWhite, "gray" to more.bgGray), r.bgColor, onPick = { save(r.copy(bgColor = it)) }, onDismiss = { pick = null })
-            "nav" -> CouiChoiceDialog(more.navLayout, listOf("default" to preset, "l" to "L 形", "edge" to "边缘"), r.navLayout, onPick = { save(r.copy(navLayout = it)) }, onDismiss = { pick = null })
+            "nav" -> CouiChoiceDialog(more.navLayout, listOf("default" to "预设", "l" to "L 形", "edge" to "边缘"), r.navLayout, onPick = { save(r.copy(navLayout = it)) }, onDismiss = { pick = null })
             "zoom" -> CouiChoiceDialog(more.zoomMode, listOf("fill" to more.fill, "fit" to more.fit), r.zoomMode, onPick = { save(r.copy(zoomMode = it)) }, onDismiss = { pick = null })
             "zpos" -> CouiChoiceDialog(more.zoomPos, listOf("auto" to more.rotAuto, "top" to "顶部", "center" to "居中"), r.zoomPos, onPick = { save(r.copy(zoomPos = it)) }, onDismiss = { pick = null })
-            "wnav" -> CouiChoiceDialog(more.navLayout, listOf("default" to preset, "edge" to "边缘"), r.webtoonNav, onPick = { save(r.copy(webtoonNav = it)) }, onDismiss = { pick = null })
+            "wnav" -> CouiChoiceDialog(more.navLayout, listOf("default" to "预设", "edge" to "边缘"), r.webtoonNav, onPick = { save(r.copy(webtoonNav = it)) }, onDismiss = { pick = null })
             "pad" -> CouiChoiceDialog(more.sidePad, listOf("none" to more.none, "15" to "15%", "s" to "小", "m" to "中"), r.sidePad, onPick = { save(r.copy(sidePad = it)) }, onDismiss = { pick = null })
             "sens" -> CouiChoiceDialog(more.hideSens, listOf("low" to more.low, "mid" to "中", "high" to "高"), r.hideSens, onPick = { save(r.copy(hideSens = it)) }, onDismiss = { pick = null })
         }

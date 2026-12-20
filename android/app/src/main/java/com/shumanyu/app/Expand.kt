@@ -100,9 +100,9 @@ internal fun Modifier.expandSource(radius: Dp = 16.dp): Modifier = composed {
 internal object PageMotion {
     val MoveEase = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)
     val FadeEase = CubicBezierEasing(0.33f, 0f, 0.67f, 1f)
-    const val OPEN_MS = 380
-    const val CLOSE_MS = 340
-    const val FALLBACK_MS = 260
+    const val OPEN_MS = 450
+    const val CLOSE_MS = 400
+    const val FALLBACK_MS = 300
     /** 预测性返回手势拖到底时页面收回的比例（剩余部分在松手后完成）。 */
     const val GESTURE_SHRINK = 0.55f
 }
