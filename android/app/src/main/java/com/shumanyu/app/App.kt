@@ -467,14 +467,20 @@ fun ShuManYuApp() {
                 shelfMenu = false
             }
         }
-        fun crawlSite(site: WebSite, category: String = "推荐", silent: Boolean = true, onDone: () -> Unit = {}) {
+        fun crawlSite(
+            site: WebSite,
+            category: String = "推荐",
+            silent: Boolean = true,
+            page: Int = 1,
+            onDone: (added: Int, hasMore: Boolean) -> Unit = { _, _ -> },
+        ) {
             if (!Net.online(context)) {
                 if (!silent) CouiToast.show(copy.offline)
-                onDone()
+                onDone(0, false)
                 return
             }
-            fun applyListing(category: String, items: List<CrawledWork>) {
-                if (items.isEmpty()) return
+            fun applyListing(category: String, items: List<CrawledWork>): Int {
+                if (items.isEmpty()) return 0
                 val ranked = category != "推荐" && category != "推薦"
                 val tagged = items.map { item ->
                     val withCat = if (item.cat.isBlank()) item.copy(cat = category) else item
@@ -482,12 +488,19 @@ fun ShuManYuApp() {
                 }
                 val byId = LinkedHashMap<String, CrawledWork>()
                 crawled.filter { it.siteId == site.id && it.cat != "搜索" }.forEach { byId[it.id] = it }
+                var added = 0
                 for (item in tagged) {
                     val prev = byId[item.id]
-                    byId[item.id] = if (prev == null) item else mergeListed(prev, item, category)
+                    if (prev == null) {
+                        byId[item.id] = item
+                        added++
+                    } else {
+                        byId[item.id] = mergeListed(prev, item, category)
+                    }
                 }
                 crawled.removeAll { it.siteId == site.id && it.cat != "搜索" }
                 crawled.addAll(byId.values)
+                return added
             }
             fun patchCovers(items: List<CrawledWork>) {
                 for (item in items) {
@@ -495,11 +508,12 @@ fun ShuManYuApp() {
                     val i = crawled.indexOfFirst { it.id == item.id }
                     if (i < 0) continue
                     val cur = crawled[i]
-                    if (cur.cover == item.cover) continue
+                    if (cur.cover.isNotBlank()) continue
                     crawled[i] = cur.copy(cover = item.cover)
                 }
             }
-            val worker=Thread {
+            val reqPage = page.coerceAtLeast(1)
+            val worker = Thread {
                 val main = Handler(Looper.getMainLooper())
                 var pending: List<CrawledWork>? = null
                 val flush = Runnable {
@@ -507,7 +521,7 @@ fun ShuManYuApp() {
                     pending = null
                     applyListing(category, snap)
                 }
-                val (items, err) = Crawler.fetch(site.url, site.id, category) { partial ->
+                val (items, err) = Crawler.fetch(site.url, site.id, category, page = reqPage) { partial ->
                     if (partial.isEmpty()) return@fetch
                     main.post {
                         patchCovers(partial)
@@ -516,29 +530,39 @@ fun ShuManYuApp() {
                         main.postDelayed(flush, 80)
                     }
                 }
-                if(Thread.currentThread().isInterrupted) {
-                    main.post { main.removeCallbacks(flush);onDone() }
+                if (Thread.currentThread().isInterrupted) {
+                    main.post { main.removeCallbacks(flush); onDone(0, false) }
                     return@Thread
                 }
                 main.post {
                     main.removeCallbacks(flush)
                     pending = null
                     val i = webSites.indexOfFirst { it.id == site.id }
-                    if (i >= 0) {
-                        webSites[i] = webSites[i].copy(lastError = err.orEmpty(), itemCount = items.size)
-                    }
+                    var added = 0
                     if (items.isNotEmpty()) {
-                        applyListing(category, items)
+                        added = applyListing(category, items)
                         patchCovers(items)
                         LocalStore.saveListing(site.id, crawled.filter { it.siteId == site.id })
                     } else if (err != null) {
                         AppLog.add("crawl", "${site.name}/$category $err")
                     }
+                    if (i >= 0) {
+                        val shown = crawled.count { it.siteId == site.id && it.cat != "搜索" }
+                        webSites[i] = webSites[i].copy(lastError = err.orEmpty(), itemCount = shown)
+                    }
                     persistSites()
                     if (!silent && err != null && items.isEmpty()) {
                         CouiToast.show(err)
                     }
-                    onDone()
+                    val maybeMore = when {
+                        items.isEmpty() -> false
+                        site.id == Sites.COPY -> items.size >= 21
+                        site.id == Sites.JM -> AdultSources.jmListPath(category, reqPage + 1) != null
+                        site.id == Sites.IKAN -> category == "全部" || AdultSources.ikanListPath(category, reqPage + 1) != null
+                        else -> false
+                    }
+                    val hasMore = if (reqPage <= 1) maybeMore && items.isNotEmpty() else maybeMore && added > 0
+                    onDone(added, hasMore)
                 }
             }
             worker.start()
@@ -747,7 +771,7 @@ fun ShuManYuApp() {
                             onPickSource = { screen = Screen.SourcePick },
                             onWeb = { openSite(it) },
                             onToggleCols = { discoverCols = if (discoverCols == 2) 3 else 2 },
-                            onCrawl = { site, cat, done -> crawlSite(site, cat, silent = true, onDone = done) },
+                            onCrawl = { site, cat, page, done -> crawlSite(site, cat, silent = true, page = page, onDone = done) },
                             listState = discoverScroll,
                             catState = discoverCat,
                             bleedBottom = !forceTablet,
@@ -996,7 +1020,7 @@ fun ShuManYuApp() {
                         containerColor = AppTheme.colorScheme.surface,
                         topBar = {},
                         bottomBar = {
-                            Box(Modifier.bottomBarVeil().graphicsLayer { scaleX = 1.06f }) {
+                            Box(Modifier.bottomBarVeil().graphicsLayer { scaleX = 1.12f }) {
                             if (floatingBar && !useFloatingChrome) {
                                     NavigationBarStandIn(
                                         listOf(
@@ -3116,7 +3140,7 @@ internal fun DiscoverPane(
     onPickSource: () -> Unit,
     onWeb: (String) -> Unit,
     onToggleCols: () -> Unit,
-    onCrawl: (WebSite, String, () -> Unit) -> Unit,
+    onCrawl: (WebSite, String, Int, (Int, Boolean) -> Unit) -> Unit,
     listState: LazyListState,
     catState: androidx.compose.runtime.MutableState<String>,
     bleedBottom: Boolean = false,
@@ -3128,6 +3152,11 @@ internal fun DiscoverPane(
     var activeRequest by remember { mutableStateOf<Any?>(null) }
     var retryListing by remember { mutableIntStateOf(0) }
     val fetchedAt = remember { mutableStateMapOf<String, Long>() }
+    val fetchedPages = remember { mutableStateMapOf<String, Int>() }
+    val hasMoreMap = remember { mutableStateMapOf<String, Boolean>() }
+    var loadedPage by remember(storeSite, cat) { mutableIntStateOf(0) }
+    var hasMore by remember(storeSite, cat) { mutableStateOf(true) }
+    var loadingMore by remember { mutableStateOf(false) }
     val cats = if (site == null) emptyList() else Sites.catsFor(site)
     val siteLabel = when {
         novel -> if (lang == "en") "Novels" else if (lang == "zh-TW") "小說" else "小说"
@@ -3172,13 +3201,47 @@ internal fun DiscoverPane(
         val key = "${s.id}:$cat"
         val requestToken = Any()
         activeRequest = requestToken
+        loadingMore = false
         val age = System.currentTimeMillis() - (fetchedAt[key] ?: 0L)
         val has = cards.isNotEmpty()
-        if (has && age in 1..180_000) { busy = false; return@LaunchedEffect }
+        if (has && age in 1..180_000) {
+            busy = false
+            loadedPage = fetchedPages[key] ?: 1
+            hasMore = hasMoreMap[key] ?: true
+            return@LaunchedEffect
+        }
         busy = !has
-        onCrawl(s, cat) {
+        onCrawl(s, cat, 1) { _, more ->
             if (activeRequest === requestToken) busy = false
+            loadedPage = 1
+            hasMore = more
+            fetchedPages[key] = 1
+            hasMoreMap[key] = more
             fetchedAt[key] = System.currentTimeMillis()
+        }
+    }
+    LaunchedEffect(listState, cards.size, hasMore, loadingMore, busy, storeSite, cat, online, screenLive, loadedPage) {
+        if (!screenLive || !online || site == null) return@LaunchedEffect
+        if (!hasMore || busy || loadingMore || loadedPage < 1) return@LaunchedEffect
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val total = info.totalItemsCount
+            // Include total so growing the list re-checks while still near the bottom.
+            Triple(total > 0 && last >= (total - 2).coerceAtLeast(0), total, loadedPage)
+        }.collect { (nearEnd, _, _) ->
+            if (!nearEnd || !hasMore || busy || loadingMore || loadedPage < 1) return@collect
+            val s = site ?: return@collect
+            val key = "${s.id}:$cat"
+            val next = loadedPage + 1
+            loadingMore = true
+            onCrawl(s, cat, next) { added, more ->
+                loadedPage = next
+                hasMore = more
+                fetchedPages[key] = next
+                hasMoreMap[key] = more
+                loadingMore = false
+            }
         }
     }
     var storeMenu by remember { mutableStateOf(false) }
@@ -3201,9 +3264,18 @@ internal fun DiscoverPane(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(cards, key = { "${it.id}#${it.cover.hashCode()}" }) { w ->
-                        DiscoverListRow(w) { onOpen(w.id) }
+                        DiscoverListRow(w, lang) { onOpen(w.id) }
                     }
-                    item { Spacer(Modifier.height(24.dp)) }
+                    if (loadingMore || (hasMore && cards.isNotEmpty())) {
+                        item(key = "store-load-more") {
+                            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                                if (loadingMore) CouiCircularProgress(Modifier.size(28.dp))
+                                else Spacer(Modifier.height(28.dp))
+                            }
+                        }
+                    } else {
+                        item { Spacer(Modifier.height(24.dp)) }
+                    }
                 }
                 else -> {
                     val rows = remember(cards, cols) { cards.chunked(cols) }
@@ -3224,7 +3296,16 @@ internal fun DiscoverPane(
                                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
-                        item { Spacer(Modifier.height(24.dp)) }
+                        if (loadingMore || (hasMore && cards.isNotEmpty())) {
+                            item(key = "store-load-more-grid") {
+                                Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                                    if (loadingMore) CouiCircularProgress(Modifier.size(28.dp))
+                                    else Spacer(Modifier.height(28.dp))
+                                }
+                            }
+                        } else {
+                            item { Spacer(Modifier.height(24.dp)) }
+                        }
                     }
                 }
             }
@@ -3310,7 +3391,7 @@ internal fun StoreHeaderBar(
             }
             // 书源名放进分类标签行的前置位（ChipTabRow 的 leadingAction），两者同处一行、互不覆盖。
             if (cats.isNotEmpty()) CouiTabs(
-                items = cats.map { it to it },
+                items = cats.map { it to Sites.catLabel(lang, it) },
                 selected = if (selected in cats) selected else cats.first(),
                 onSelect = onCat,
                 modifier = Modifier.padding(bottom = 2.dp),
@@ -3414,7 +3495,8 @@ internal fun mergeListed(prev: CrawledWork, item: CrawledWork, category: String)
     }
     return prev.copy(
         title = realTitle(item.title, prev.title),
-        cover = item.cover.ifBlank { prev.cover },
+        // Keep a cover already shown in the store; loading more must not swap it.
+        cover = prev.cover.ifBlank { item.cover },
         href = item.href.ifBlank { prev.href },
         author = item.author.ifBlank { prev.author },
         genres = if (item.genres.isNotBlank() && item.genres != "其他") item.genres else prev.genres,
@@ -3435,9 +3517,21 @@ private fun serialMark(w: CrawledWork): String {
     }
 }
 
+/** Stable serial key -> UI label for the active language. */
+private fun serialLabelOf(lang: String, key: String): String = when (key) {
+    "完结" -> Sites.catLabel(lang, "完结")
+    "连载" -> Sites.catLabel(lang, "连载")
+    "连载中" -> when (lang) {
+        "en" -> "Ongoing"
+        "zh-TW" -> "連載中"
+        else -> "连载中"
+    }
+    else -> key
+}
+
 @Composable
-private fun DiscoverListRow(w: CrawledWork, onOpen: () -> Unit) {
-    val serial = serialMark(w)
+private fun DiscoverListRow(w: CrawledWork, lang: String, onOpen: () -> Unit) {
+    val serial = serialLabelOf(lang, serialMark(w))
     val genre = w.genres.takeIf { it.isNotBlank() && it != "其他" }.orEmpty()
     val meta = listOf(serial, genre).filter { it.isNotBlank() }.distinct().joinToString(" · ")
     Card(
@@ -3814,6 +3908,7 @@ private fun RemotePane(
     var status by remember { mutableStateOf("") }
     var dlText by remember(id) { mutableStateOf("") }
     val context = LocalContext.current
+    val lang = resolveLang(Prefs(context).lang, LocalConfiguration.current)
     fun persist(w: CrawledWork, list: List<CachedChapter>) {
         val fixed = repairChapters(list)
         LocalStore.saveWork(CachedWork(w, fixed, System.currentTimeMillis()))
@@ -3880,11 +3975,14 @@ private fun RemotePane(
         }.start()
     }
     val site = webSites.find { it.id == work?.siteId }
-    val serialLabel = when {
-        tags.any { it.contains("完") } || work?.cat == "完结" || work?.cat == "完結" -> "完结"
-        tags.any { it.contains("连") || it.contains("連") } || work?.cat == "连载" || work?.cat == "連載" -> "连载中"
-        else -> ""
-    }
+    val serialLabel = serialLabelOf(
+        lang,
+        when {
+            tags.any { it.contains("完") } || work?.cat == "完结" || work?.cat == "完結" -> "完结"
+            tags.any { it.contains("连") || it.contains("連") } || work?.cat == "连载" || work?.cat == "連載" -> "连载中"
+            else -> ""
+        },
+    )
     val sourceLabel = site?.let { Sites.displayName(it) } ?: "在线源"
     val metaLine = if (serialLabel.isBlank()) sourceLabel else "○  $serialLabel · $sourceLabel"
     val extraTags = tags.filter { t ->
@@ -4955,11 +5053,18 @@ private fun NotesPane(lang: String, onBack: () -> Unit) {
     val title=if(lang=="en")"What's new" else "更新日志"
     val releases = listOf(
         "0.1.0" to listOf(
+            "修复" to listOf(
+                "修复禁漫天堂无法连接。",
+                "修复禁漫与爱看韩漫缺少连载、完结分类，并使标签跟随所选语言。",
+                "修复阅读时提示未解析到图片。",
+                "修复书城列表滑到底无法继续加载。",
+            ),
             "优化" to listOf(
                 "底栏加宽，更贴近屏幕边缘。",
                 "漫画阅读页面重做：竖向滚动与左右翻页两种模式，顶栏、底栏与进度滑杆重新排布，点按屏幕中间显隐工具栏。",
                 "阅读图片加载增加占位与失败重试，并预加载后续页面。",
                 "阅读设置精简，只保留阅读模式、旋转、背景、页码、全屏与常亮等常用项。",
+                "优化封面加载逻辑",
             ),
         ),
     )

@@ -152,7 +152,7 @@ class P2ScreenshotTest {
             padding = pad, copy = copyOf(lang), lang = lang, crawled = items,
             webSites = listOf(Sites.copySite), storeSite = site, online = true, cols = 3,
             onOpen = {}, onSearch = {}, onPickSource = {}, onWeb = {}, onToggleCols = {},
-            onCrawl = { _, _, done -> done() },
+            onCrawl = { _, _, _, done -> done(0, false) },
             listState = rememberLazyListState(), catState = remember { mutableStateOf("推荐") },
         )
     }

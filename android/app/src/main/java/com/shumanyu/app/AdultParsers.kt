@@ -68,7 +68,7 @@ object AdultParsers {
                     cover = li.selectFirst("img[src*=cover]")?.attr("abs:src").orEmpty()
                 }
             }
-            if (cover.isBlank()) cover = ikanCover(bookId)
+            cover = normalizeIkanCover(bookId, cover)
             out[bookId] = ParsedWork(
                 id = "ik$bookId",
                 title = title.take(60),
@@ -122,7 +122,7 @@ object AdultParsers {
             description = doc.selectFirst("div.info p.intro")?.text()?.trim().orEmpty()
         }
         var cover = doc.selectFirst("img[src*=cover.jpg]")?.attr("abs:src").orEmpty()
-        if (cover.isBlank()) cover = ikanCover(bookId)
+        cover = normalizeIkanCover(bookId, cover)
         return ParsedWork(
             id = "ik$bookId",
             title = title.take(60),
@@ -155,22 +155,26 @@ object AdultParsers {
         return out.values.sortedBy { it.index }
     }
 
-    /** Chapter page: /chapter/{id} -> images in .comiclist .comicpage img[data-original]. */
+    /**
+     * Chapter page: /chapter/{id}.
+     * Current site (2026-12): images live in `#cp_img.view-main-1 img.lazy[data-original]`.
+     * Older markup used `.comiclist .comicpage` / `#content` — keep as fallbacks.
+     */
     fun parseIkanChapter(html: String): List<String> {
         val doc: Document = Jsoup.parse(html, IKAN_WEB)
         val out = ArrayList<String>()
         val seen = HashSet<String>()
-        for (img in doc.select(".comiclist .comicpage img")) {
-            val url = img.attr("data-original").trim().ifBlank { img.attr("abs:src").trim() }
-            if (url.startsWith("http") && seen.add(url)) out.add(url)
-        }
-        if (out.isEmpty()) {
-            // Fallback: any lazy image under the reader container.
-            for (img in doc.select("#content img[data-original]")) {
-                val url = img.attr("data-original").trim()
-                if (url.startsWith("http") && seen.add(url)) out.add(url)
+        fun take(selector: String) {
+            for (img in doc.select(selector)) {
+                val url = img.attr("data-original").trim().ifBlank { img.attr("abs:src").trim() }
+                if (url.startsWith("http") && "/static/upload/" in url && seen.add(url)) out.add(url)
             }
         }
+        take("#cp_img img[data-original]")
+        if (out.isEmpty()) take("div.view-main-1 img[data-original], div.readForm img[data-original]")
+        if (out.isEmpty()) take(".comiclist .comicpage img")
+        if (out.isEmpty()) take("#content img[data-original]")
+        if (out.isEmpty()) take("img.lazy[data-original]")
         return out
     }
 
@@ -180,6 +184,21 @@ object AdultParsers {
 
     fun jmCover(albumId: String): String = "https://$JM_IMG_DOMAIN/media/albums/$albumId.jpg"
     fun jmCoverSearch(albumId: String): String = "https://$JM_IMG_DOMAIN/media/albums/${albumId}_3x4.jpg"
+
+    /** Canonical JM card cover: always the 3x4 portrait used on list pages. */
+    fun normalizeJmCover(albumId: String, raw: String): String {
+        val u = raw.trim()
+        if (albumId.isNotBlank() && (u.contains("/media/albums/") || u.isBlank())) return jmCoverSearch(albumId)
+        return u.ifBlank { jmCoverSearch(albumId) }
+    }
+
+    /** Canonical IKAN cover for a book id (detail and list both use cover.jpg). */
+    fun normalizeIkanCover(bookId: String, raw: String): String {
+        // Parsers always pass the book id of the card/detail being parsed, so the
+        // stable cover.jpg for that id is correct and matches list vs detail.
+        if (bookId.isBlank()) return raw.trim()
+        return ikanCover(bookId)
+    }
 
     /**
      * JM album pages are sometimes wrapped: `const html = base64DecodeUtf8("...")`.
@@ -212,7 +231,7 @@ object AdultParsers {
             val tags = Regex("""<a[^>]*?>(.*?)</a>""").findAll(m.groupValues[4])
                 .map { it.groupValues[1].trim() }.filter { it.isNotBlank() }.toList()
             var cover = Regex("""(?:data-original|src)="(https?://[^"]+)"""").find(block)?.groupValues?.get(1).orEmpty()
-            if (cover.isBlank()) cover = jmCoverSearch(albumId)
+            cover = normalizeJmCover(albumId, cover)
             out[albumId] = ParsedWork(
                 id = "jm$albumId",
                 title = title.take(60),
@@ -231,7 +250,7 @@ object AdultParsers {
                 out[id] = ParsedWork(
                     id = "jm$id",
                     title = title.take(60),
-                    cover = jmCoverSearch(id),
+                    cover = normalizeJmCover(id, ""),
                     href = "$JM_WEB/album/$id",
                     genres = "漫画",
                 )
@@ -265,7 +284,7 @@ object AdultParsers {
         }
         var cover = doc.selectFirst("img[data-original*=media/albums]")?.attr("data-original").orEmpty()
         if (cover.isBlank()) cover = doc.selectFirst("img[src*=media/albums]")?.attr("abs:src").orEmpty()
-        if (cover.isBlank()) cover = jmCover(albumId)
+        cover = normalizeJmCover(albumId, cover)
         val work = ParsedWork(
             id = "jm$albumId",
             title = title.take(60),
@@ -305,14 +324,22 @@ object AdultParsers {
         val doc = Jsoup.parse(text, JM_WEB)
         val out = ArrayList<String>()
         val seen = HashSet<String>()
-        for (img in doc.select("img[data-original*=media/]")) {
+        fun accept(url: String): Boolean =
+            url.startsWith("http") && url.contains("/media/photos/") && seen.add(url)
+        for (img in doc.select("img[data-original*=media/photos/]")) {
             val url = img.attr("data-original").trim()
-            if (url.startsWith("http") && seen.add(url)) out.add(url)
+            if (accept(url)) out.add(url)
         }
         if (out.isEmpty()) {
-            for (img in doc.select("img[src*=media/]")) {
+            for (img in doc.select("img[data-original*=media/]")) {
+                val url = img.attr("data-original").trim()
+                if (accept(url)) out.add(url)
+            }
+        }
+        if (out.isEmpty()) {
+            for (img in doc.select("img[src*=media/photos/]")) {
                 val url = img.attr("abs:src").trim()
-                if (url.startsWith("http") && seen.add(url)) out.add(url)
+                if (accept(url)) out.add(url)
             }
         }
         val aid = albumId.toLongOrNull() ?: photoId.toLongOrNull() ?: 0L

@@ -79,9 +79,13 @@ object Updates {
             author = fresh.author.ifBlank { base.author.ifBlank { seed?.author.orEmpty() } },
             cover = run {
                 val kept = base.cover
+                val seeded = seed?.cover.orEmpty()
                 val file = kept.removePrefix("file://")
+                // Custom local covers always win.
                 if ((kept.startsWith("/") || kept.startsWith("file:")) && java.io.File(file).exists()) kept
-                else fresh.cover.ifBlank { kept.ifBlank { seed?.cover.orEmpty() } }
+                // Prefer freshly fetched cover (parsers already canonicalize JM/IKAN),
+                // falling back to shelf/list so we never lock a stale remote URL forever.
+                else fresh.cover.ifBlank { kept.ifBlank { seeded } }
             },
             tags = fresh.tags.ifEmpty { base.tags.ifEmpty { seed?.tags ?: emptyList() } },
             genres = fresh.tags.joinToString(" ").ifBlank { base.genres.ifBlank { seed?.genres.orEmpty() } },

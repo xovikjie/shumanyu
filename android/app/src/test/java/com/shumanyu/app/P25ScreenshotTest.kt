@@ -101,7 +101,7 @@ class P25ScreenshotTest {
                     padding = pad, copy = copy, lang = lang, crawled = items,
                     webSites = listOf(Sites.copySite), storeSite = Sites.COPY, online = true, cols = 3,
                     onOpen = {}, onSearch = {}, onPickSource = {}, onWeb = {}, onToggleCols = {},
-                    onCrawl = { _, _, done -> done() },
+                    onCrawl = { _, _, _, done -> done(0, false) },
                     listState = rememberLazyListState(), catState = remember { mutableStateOf("推荐") },
                 )
             }
@@ -317,6 +317,7 @@ class P25ScreenshotTest {
         org.junit.Assert.assertTrue("名称应垂直居中，偏移 $off px", off <= 2f)
     }
 
+    private fun liveCopy(): List<CrawledWork> {
         val (items, err) = Crawler.fetch(Sites.copySite.url, Sites.COPY, "推荐")
         check(items.isNotEmpty()) { "拷贝漫画 returned nothing: $err" }
         runBlocking { items.take(12).forEach { Crawler.awaitCover(it.cover) } }

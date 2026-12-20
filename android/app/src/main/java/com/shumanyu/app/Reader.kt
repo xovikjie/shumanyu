@@ -320,7 +320,7 @@ internal fun RemoteReaderPane(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(fg.copy(alpha = 0.15f))
-                        .clickable { reloadNonce++ }
+                        .clickable(interactionSource = null, indication = null) { reloadNonce++ }
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
@@ -353,7 +353,7 @@ internal fun RemoteReaderPane(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
                                     .background(fg.copy(alpha = 0.12f))
-                                    .clickable { onChapter(nextChapter.id) }
+                                    .clickable(interactionSource = null, indication = null) { onChapter(nextChapter.id) }
                                     .padding(horizontal = 20.dp, vertical = 10.dp),
                             )
                         }
@@ -583,7 +583,7 @@ private fun ReaderPageImage(src: String, webtoon: Boolean, fg: Color, lang: Stri
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .background(fg.copy(alpha = 0.15f))
-                        .clickable { nonce++ }
+                        .clickable(interactionSource = null, indication = null) { nonce++ }
                         .padding(horizontal = 18.dp, vertical = 7.dp),
                 )
             }
@@ -699,7 +699,7 @@ private fun ChapterCatalogSheet(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { onPick(ch.id) }
+                            .clickable(interactionSource = null, indication = null) { onPick(ch.id) }
                             .padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

@@ -154,12 +154,12 @@ object Sites {
     const val NOVEL = "novel"
 
     val copySite = WebSite(COPY, "拷贝漫画", "https://www.copy5000.com/", true, kind = COPY)
-    val jmSite = WebSite(JM, "禁漫天堂", "https://18comic.vip/", false, kind = JM)
+    val jmSite = WebSite(JM, "禁漫天堂", "https://jmcomic-zzz.one/", false, kind = JM)
     val ikanSite = WebSite(IKAN, "爱看韩漫", "https://www.ikanhm.top/", false, kind = IKAN)
 
     val copyCats = listOf("推荐", "最新", "日榜", "周榜", "月榜", "完结")
-    val jmCats = listOf("推荐", "最新", "热门")
-    val ikanCats = listOf("推荐", "最新", "排行", "全部")
+    val jmCats = listOf("推荐", "最新", "热门", "连载", "完结")
+    val ikanCats = listOf("推荐", "最新", "排行", "全部", "连载", "完结")
 
     fun isAdultSite(siteId: String): Boolean = siteId == JM || siteId == IKAN
 
@@ -171,6 +171,39 @@ object Sites {
         site.id == JM -> jmCats
         site.id == IKAN -> ikanCats
         else -> listOf("推荐")
+    }
+
+    /** UI label for a store category key. Request keys stay Simplified Chinese. */
+    fun catLabel(lang: String, cat: String): String = when (lang) {
+        "en" -> when (cat) {
+            "推荐" -> "For You"
+            "最新" -> "Latest"
+            "热门" -> "Popular"
+            "排行" -> "Ranking"
+            "全部" -> "All"
+            "连载" -> "Ongoing"
+            "完结" -> "Completed"
+            "日榜" -> "Daily"
+            "周榜" -> "Weekly"
+            "月榜" -> "Monthly"
+            "搜索" -> "Search"
+            else -> cat
+        }
+        "zh-TW" -> when (cat) {
+            "推荐" -> "推薦"
+            "最新" -> "最新"
+            "热门" -> "熱門"
+            "排行" -> "排行"
+            "全部" -> "全部"
+            "连载" -> "連載"
+            "完结" -> "完結"
+            "日榜" -> "日榜"
+            "周榜" -> "週榜"
+            "月榜" -> "月榜"
+            "搜索" -> "搜尋"
+            else -> cat
+        }
+        else -> cat
     }
 
     /**
@@ -227,14 +260,15 @@ object Crawler {
         url: String,
         siteId: String,
         category: String = "推荐",
+        page: Int = 1,
         onPartial: ((List<CrawledWork>) -> Unit)? = null,
     ): Pair<List<CrawledWork>, String?> {
         if (Sites.isAdultSite(siteId) && !adultEnabled) return emptyList<CrawledWork>() to "成人源未开启"
         return try {
             when (siteId) {
-                Sites.COPY -> tag(fetchCopy(siteId, category, onPartial), category)
-                Sites.JM -> tag(AdultSources.fetchJmList(category), category)
-                Sites.IKAN -> tag(AdultSources.fetchIkanList(category), category)
+                Sites.COPY -> tag(fetchCopy(siteId, category, page, onPartial), category)
+                Sites.JM -> tag(AdultSources.fetchJmList(category, page), category)
+                Sites.IKAN -> tag(AdultSources.fetchIkanList(category, page), category)
                 else -> emptyList<CrawledWork>() to REMOVED
             }
         } catch (e: Exception) {
@@ -305,11 +339,16 @@ object Crawler {
 
     private fun isAdultHref(href: String): Boolean = isJmHref(href) || isIkanHref(href)
 
+    private fun isJmHost(href: String): Boolean {
+        val h = href.lowercase()
+        return h.contains("18comic") || h.contains("jmcomic") || h.contains("comic18j")
+    }
+
     private fun isJmHref(href: String): Boolean =
-        href.contains("18comic", true) && href.contains("/album/")
+        isJmHost(href) && href.contains("/album/")
 
     private fun isJmChapter(href: String): Boolean =
-        href.contains("18comic", true) && href.contains("/photo/")
+        isJmHost(href) && href.contains("/photo/")
 
     private fun isIkanHref(href: String): Boolean =
         href.contains("ikanhm.top", true) && href.contains("/book/")
@@ -705,25 +744,17 @@ object Crawler {
     private fun fetchCopy(
         siteId: String,
         category: String,
+        page: Int = 1,
         onPartial: ((List<CrawledWork>) -> Unit)? = null,
     ): Pair<List<CrawledWork>, String?> {
-        val merged = LinkedHashMap<String, CrawledWork>()
-        var lastErr: String? = "未解析到目录"
-        for (page in 0 until 3) {
-            val json = copyApi(copyListPath(category, page * 21))
-            if (json == null) {
-                if (merged.isEmpty()) lastErr = "无法连接拷贝漫画"
-                break
-            }
-            val part = parseCopyList(json, siteId, category)
-            if (part.isEmpty()) break
-            part.forEach { merged[it.id] = it }
-            onPartial?.invoke(merged.values.toList())
-            val total = json.optJSONObject("results")?.optInt("total") ?: 0
-            if (merged.size >= total || part.size < 21) break
-        }
-        if (merged.isEmpty()) return emptyList<CrawledWork>() to lastErr
-        return merged.values.toList() to null
+        val p = page.coerceAtLeast(1)
+        val offset = (p - 1) * 21
+        val json = copyApi(copyListPath(category, offset))
+            ?: return emptyList<CrawledWork>() to "无法连接拷贝漫画"
+        val part = parseCopyList(json, siteId, category)
+        if (part.isEmpty()) return emptyList<CrawledWork>() to "未解析到目录"
+        onPartial?.invoke(part)
+        return part to null
     }
 
     private fun searchCopy(query: String, siteId: String): List<CrawledWork> {

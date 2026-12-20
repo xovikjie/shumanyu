@@ -176,4 +176,84 @@ class AdultSourcesTest {
         assertTrue(pages[0].endsWith("00001.jpg#s=12"))
         assertTrue(pages[1].contains("#s="))
     }
+
+    @Test fun jmListPathMapsOngoingAndFinished() {
+        assertTrue(AdultSources.jmListPath("连载")!!.contains("search_query="))
+        assertTrue(AdultSources.jmListPath("连载")!!.contains("連載中") ||
+            AdultSources.jmListPath("连载")!!.contains("%"))
+        assertEquals("/serialization/0", AdultSources.jmListPath("完结"))
+        assertEquals("/albums?page=1&o=mv&t=a", AdultSources.jmListPath("热门"))
+        assertEquals("/albums?page=1&o=mv&t=a", AdultSources.jmListPath("全部"))
+        assertEquals("/albums?page=1&o=mr&t=a", AdultSources.jmListPath("最新"))
+        assertEquals("/", AdultSources.jmListPath("推荐"))
+        assertEquals("/albums?page=2&o=mr&t=a", AdultSources.jmListPath("最新", 2))
+        assertEquals("/albums?page=1&o=mr&t=a", AdultSources.jmListPath("推荐", 2))
+        assertEquals(null, AdultSources.jmListPath("完结", 2))
+    }
+
+    @Test fun ikanListPathMapsOngoingAndFinished() {
+        assertEquals("/booklist?page=1&end=0", AdultSources.ikanListPath("连载"))
+        assertEquals("/booklist?page=1&end=1", AdultSources.ikanListPath("完结"))
+        assertEquals("/booklist?page=1&end=-1", AdultSources.ikanListPath("全部"))
+        assertEquals("/update?page=1", AdultSources.ikanListPath("最新"))
+        assertEquals("/rank", AdultSources.ikanListPath("排行"))
+        assertEquals("/", AdultSources.ikanListPath("推荐"))
+        assertEquals("/booklist?page=3&end=0", AdultSources.ikanListPath("连载", 3))
+        assertEquals("/booklist?page=1&end=0", AdultSources.ikanListPath("推荐", 2))
+        assertEquals(null, AdultSources.ikanListPath("排行", 2))
+    }
+
+    @Test fun catsForAdultSourcesIncludeOngoingAndFinished() {
+        assertEquals(
+            listOf("推荐", "最新", "热门", "连载", "完结"),
+            Sites.jmCats,
+        )
+        assertEquals(
+            listOf("推荐", "最新", "排行", "全部", "连载", "完结"),
+            Sites.ikanCats,
+        )
+    }
+
+    @Test fun ikanChapterParsesCpImgLazyPages() {
+        val html = """
+        <div class="view-main-1 readForm" id="cp_img">
+            <img class="lazy" data-original="https://www.jjmhw13.one/static/upload/book/1/2/a.jpg">
+            <img class="lazy" data-original="https://www.jjmhw13.one/static/upload/book/1/2/b.jpg">
+            <img class="view-fix-top-bar-back" src="/static/images/view-back-logo.png">
+        </div>
+        """.trimIndent()
+        val pages = AdultParsers.parseIkanChapter(html)
+        assertEquals(2, pages.size)
+        assertTrue(pages[0].endsWith("/a.jpg"))
+        assertTrue(pages[1].endsWith("/b.jpg"))
+    }
+
+    @Test fun normalizeJmCoverMatchesListAndDetail() {
+        val id = "12345"
+        val listLike = "https://cdn-msp.jmdanjonproxy.vip/media/albums/12345_3x4.jpg"
+        val detailLike = "https://cdn-msp.jmdanjonproxy.vip/media/albums/12345.jpg"
+        assertEquals(listLike, AdultParsers.normalizeJmCover(id, listLike))
+        assertEquals(listLike, AdultParsers.normalizeJmCover(id, detailLike))
+        assertEquals(listLike, AdultParsers.normalizeJmCover(id, ""))
+    }
+
+    @Test fun normalizeIkanCoverStable() {
+        val id = "1054"
+        val canon = AdultParsers.ikanCover(id)
+        assertEquals(canon, AdultParsers.normalizeIkanCover(id, canon))
+        assertEquals(canon, AdultParsers.normalizeIkanCover(id, "https://cdn.example/book/1054/cover_thumb.webp"))
+        assertEquals(canon, AdultParsers.normalizeIkanCover(id, ""))
+    }
+
+    @Test fun catLabelFollowsLanguage() {
+        assertEquals("推荐", Sites.catLabel("zh-CN", "推荐"))
+        assertEquals("連載", Sites.catLabel("zh-TW", "连载"))
+        assertEquals("完結", Sites.catLabel("zh-TW", "完结"))
+        assertEquals("熱門", Sites.catLabel("zh-TW", "热门"))
+        assertEquals("週榜", Sites.catLabel("zh-TW", "周榜"))
+        assertEquals("Ongoing", Sites.catLabel("en", "连载"))
+        assertEquals("Completed", Sites.catLabel("en", "完结"))
+        assertEquals("For You", Sites.catLabel("en", "推荐"))
+        assertEquals("Daily", Sites.catLabel("en", "日榜"))
+    }
 }
