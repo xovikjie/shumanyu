@@ -2107,30 +2107,30 @@ private fun shelfMeta(
         p.percent >= 100 -> (total - readIdx - 1).coerceAtLeast(0)
         else -> (total - readIdx).coerceAtLeast(0)
     }
-    val blob = listOfNotNull(w?.cat, w?.genres, w?.tags?.joinToString(" "), m?.status, m?.genres).joinToString(" ")
+    val blob = listOfNotNull(w?.cat, w?.genres, w?.tags?.joinToString(" "), disk?.work?.genres).joinToString(" ")
     val genre = w?.tags?.filter { it.isNotBlank() }?.take(2)?.joinToString(" ")?.ifBlank { null }
         ?: w?.cat?.takeIf { it.isNotBlank() && it != "推荐" }
         ?: w?.genres?.takeIf { it.isNotBlank() && it != "其他" }
-        ?: m?.genres?.takeIf { it.isNotBlank() }
+        ?: disk?.work?.genres?.takeIf { it.isNotBlank() && it != "其他" }
         ?: ""
     return ShelfMeta(
         id = id,
-        title = realTitle(m?.title, w?.title, disk?.work?.title, id).ifBlank { id },
-        cover = m?.cover ?: w?.cover ?: disk?.work?.cover.orEmpty(),
-        author = m?.author ?: w?.author ?: disk?.work?.author.orEmpty(),
+        title = realTitle(w?.title, disk?.work?.title, id).ifBlank { id },
+        cover = w?.cover ?: disk?.work?.cover.orEmpty(),
+        author = w?.author?.takeIf { it.isNotBlank() } ?: disk?.work?.author.orEmpty(),
         genre = genre,
-        local = disk != null || m != null,
+        local = disk != null,
         downloaded = LocalStore.isDownloaded(id),
         unread = unread,
         done = blob.contains("完结") || blob.contains("完結"),
         readAt = p?.at ?: 0L,
         checkedAt = disk?.fetchedAt ?: 0L,
-        chapters = if (total > 0) total else m?.chapters?.size ?: 0,
-        latest = chapters.maxOfOrNull { it.index } ?: m?.chapters?.size ?: 0,
+        chapters = total,
+        latest = chapters.maxOfOrNull { it.index } ?: 0,
         seen = seen,
         chapterTitle = when {
             readIdx >= 0 -> chapters[readIdx].title
-            else -> m?.chapters?.find { it.id == p?.chapterId }?.title.orEmpty()
+            else -> chapters.find { it.id == p?.chapterId }?.title.orEmpty()
         },
         addedAt = prefs.addedAt(id).takeIf { it > 0 } ?: synthetic,
         acquiredAt = disk?.fetchedAt?.takeIf { it > 0 } ?: synthetic,
