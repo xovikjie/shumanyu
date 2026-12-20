@@ -1,0 +1,85 @@
+# 放到源码根目录的 .github/workflows/build-apk.yml
+# 源码根目录指解压后能看到 android/ 和 signing/ 的那一层。
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore binary files
+        # Binary assets (icons, images, gradle-wrapper.jar) are stored as
+        # base64 text (.b64) because the push route only carries UTF-8 files.
+        run: |
+          find . -name '*.b64' -print0 | while IFS= read -r -d '' f; do
+            base64 -d "$f" > "${f%.b64}"
+          done
+          ls -lh android/gradle/wrapper/gradle-wrapper.jar
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK 37
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" || sdkmanager "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Link android-37 platform name
+        # compileSdk=37 makes AGP look for platforms/android-37, while
+        # sdkmanager "platforms;android-37.0" installs platforms/android-37.0.
+        # Link whichever name is missing so either lookup succeeds.
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "SDK: $SDK"
+          ls "$SDK/platforms" || true
+          if [ -d "$SDK/platforms/android-37.0" ] && [ ! -e "$SDK/platforms/android-37" ]; then
+            ln -s android-37.0 "$SDK/platforms/android-37"
+          fi
+          if [ -d "$SDK/platforms/android-37" ] && [ ! -e "$SDK/platforms/android-37.0" ]; then
+            ln -s android-37 "$SDK/platforms/android-37.0"
+          fi
+          ls "$SDK/platforms"
+
+      - name: Remove sandbox-only JDK path
+        run: |
+          sed -i '/^org\.gradle\.java\.installations\.paths=/d' android/gradle.properties
+          sed -i '/^org\.gradle\.java\.installations\.auto-download=/d' android/gradle.properties
+          chmod +x android/gradlew
+
+      - name: Prepare screenshot test directory
+        # Screenshot tests write to this absolute path; it does not exist on GitHub runners.
+        run: |
+          sudo mkdir -p /workspace/shumanyu-coui/screenshots/p3-frames
+          sudo chmod -R 777 /workspace
+
+      - name: Build APKs first
+        working-directory: android
+        run: ./gradlew assembleDebug assembleRelease --stacktrace
+
+      - name: Run tests (screenshot tests fetch live sites; do not block APKs)
+        working-directory: android
+        continue-on-error: true
+        run: ./gradlew test --stacktrace
+
+      - name: Upload APKs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shumanyu-apks
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
