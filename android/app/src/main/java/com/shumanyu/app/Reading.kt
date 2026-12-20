@@ -207,13 +207,9 @@ fun ReadingPane(prefs: Prefs, lang: String, onBack: () -> Unit) {
     }
     var pick by remember { mutableStateOf<String?>(null) }
     val modes = listOf(
+        "webtoon" to more.webtoonMode,
         "ltr" to more.ltr,
         "rtl" to more.rtl,
-        "ttb" to more.ttb,
-        "webtoon" to more.webtoonMode,
-        "ttb-slide" to more.ttbSlide,
-        "ltr-slide" to more.ltrSlide,
-        "rtl-slide" to more.rtlSlide,
     )
     fun modeLabel(id: String) = modes.find { it.first == id }?.second ?: more.webtoonMode
     val preset = if (lang == "en") "Default" else if (lang == "zh-TW") "預設" else "预设"
@@ -224,15 +220,11 @@ fun ReadingPane(prefs: Prefs, lang: String, onBack: () -> Unit) {
                 item {
                     Group {
                         ArrowPreference(more.readMode, summary = modeLabel(r.readMode), onClick = { pick = "mode" })
-                        ArrowPreference(more.tapAnim, summary = named(r.tapAnim, "normal" to more.animNormal, "fast" to if (lang == "en") "Fast" else "快", "slow" to if (lang == "en") "Slow" else "慢"), onClick = { pick = "anim" })
-                        SwitchPreference(checked = r.modeHint, onCheckedChange = { save(r.copy(modeHint = it)) }, title = more.modeHint, summary = more.modeHintSum)
-                        SwitchPreference(checked = r.navOverlay, onCheckedChange = { save(r.copy(navOverlay = it)) }, title = more.navOverlay, summary = more.navOverlaySum)
-                        SwitchPreference(checked = r.pageAnim, onCheckedChange = { save(r.copy(pageAnim = it)) }, title = more.pageAnim)
+                        ArrowPreference(more.rotation, summary = named(r.rotation, "auto" to more.rotAuto, "portrait" to if (lang == "en") "Portrait" else "竖屏", "landscape" to if (lang == "en") "Landscape" else "横屏"), onClick = { pick = "rot" })
                     }
                 }
                 item {
                     Group(title = more.display) {
-                        ArrowPreference(more.rotation, summary = named(r.rotation, "auto" to more.rotAuto, "portrait" to if (lang == "en") "Portrait" else "竖屏", "landscape" to if (lang == "en") "Landscape" else "横屏"), onClick = { pick = "rot" })
                         ArrowPreference(
                             more.bgColor,
                             summary = when (r.bgColor) {
@@ -248,32 +240,9 @@ fun ReadingPane(prefs: Prefs, lang: String, onBack: () -> Unit) {
                     }
                 }
                 item {
-                    Group(title = more.readSection) {
-                        SwitchPreference(checked = r.skipRead, onCheckedChange = { save(r.copy(skipRead = it)) }, title = more.skipRead)
-                        SwitchPreference(checked = r.chapterTransition, onCheckedChange = { save(r.copy(chapterTransition = it)) }, title = more.chapterTransition)
-                    }
-                }
-                item {
-                    Group(title = more.paged) {
-                        ArrowPreference(more.navLayout, summary = named(r.navLayout, "default" to preset, "l" to "L", "edge" to if (lang == "en") "Edges" else "边缘"), onClick = { pick = "nav" })
-                        SwitchPreference(checked = r.reverseTap != "none", onCheckedChange = { save(r.copy(reverseTap = if (it) "h" else "none")) }, title = more.reverseTap)
-                        ArrowPreference(more.zoomMode, summary = named(r.zoomMode, "fill" to more.fill, "fit" to more.fit), onClick = { pick = "zoom" })
-                        ArrowPreference(more.zoomPos, summary = named(r.zoomPos, "auto" to more.rotAuto, "top" to if (lang == "en") "Top" else "顶部", "center" to if (lang == "en") "Center" else "居中"), onClick = { pick = "zpos" })
-                    }
-                }
-                item {
-                    Group(title = more.webtoon) {
-                        ArrowPreference(more.navLayout, summary = named(r.webtoonNav, "default" to preset, "edge" to if (lang == "en") "Edges" else "边缘"), onClick = { pick = "wnav" })
-                        SwitchPreference(checked = r.webtoonReverseTap != "none", onCheckedChange = { save(r.copy(webtoonReverseTap = if (it) "v" else "none")) }, title = more.reverseTap)
-                        ArrowPreference(more.sidePad, summary = named(r.sidePad, "none" to more.none, "15" to "15%", "s" to if (lang == "en") "Small" else "小", "m" to if (lang == "en") "Medium" else "中"), onClick = { pick = "pad" })
-                        ArrowPreference(more.hideSens, summary = named(r.hideSens, "low" to more.low, "mid" to if (lang == "en") "Medium" else "中", "high" to if (lang == "en") "High" else "高"), onClick = { pick = "sens" })
-                    }
-                }
-                item {
                     Group(title = more.actions) {
                         SwitchPreference(checked = r.tapTurn, onCheckedChange = { save(r.copy(tapTurn = it)) }, title = more.tapTurn)
                         SwitchPreference(checked = r.volumeTurn, onCheckedChange = { save(r.copy(volumeTurn = it)) }, title = more.volumeTurn)
-                        SwitchPreference(checked = r.savePageFolder, onCheckedChange = { save(r.copy(savePageFolder = it)) }, title = more.savePageFolder, summary = more.savePageFolderSum)
                     }
                 }
                 item { Spacer(Modifier.height(32.dp)) }
@@ -281,16 +250,8 @@ fun ReadingPane(prefs: Prefs, lang: String, onBack: () -> Unit) {
         }
         when (pick) {
             "mode" -> CouiChoiceDialog(more.readMode, modes, r.readMode, onPick = { save(r.copy(readMode = it)) }, onDismiss = { pick = null })
-            "anim" -> CouiChoiceDialog(more.tapAnim, listOf("normal" to more.animNormal, "fast" to "快", "slow" to "慢"), r.tapAnim, onPick = { save(r.copy(tapAnim = it)) }, onDismiss = { pick = null })
             "rot" -> CouiChoiceDialog(more.rotation, listOf("auto" to more.rotAuto, "portrait" to "竖屏", "landscape" to "横屏"), r.rotation, onPick = { save(r.copy(rotation = it)) }, onDismiss = { pick = null })
             "bg" -> CouiChoiceDialog(more.bgColor, listOf("black" to more.bgBlack, "white" to more.bgWhite, "gray" to more.bgGray), r.bgColor, onPick = { save(r.copy(bgColor = it)) }, onDismiss = { pick = null })
-            "nav" -> CouiChoiceDialog(more.navLayout, listOf("default" to "预设", "l" to "L 形", "edge" to "边缘"), r.navLayout, onPick = { save(r.copy(navLayout = it)) }, onDismiss = { pick = null })
-            "zoom" -> CouiChoiceDialog(more.zoomMode, listOf("fill" to more.fill, "fit" to more.fit), r.zoomMode, onPick = { save(r.copy(zoomMode = it)) }, onDismiss = { pick = null })
-            "zpos" -> CouiChoiceDialog(more.zoomPos, listOf("auto" to more.rotAuto, "top" to "顶部", "center" to "居中"), r.zoomPos, onPick = { save(r.copy(zoomPos = it)) }, onDismiss = { pick = null })
-            "wnav" -> CouiChoiceDialog(more.navLayout, listOf("default" to "预设", "edge" to "边缘"), r.webtoonNav, onPick = { save(r.copy(webtoonNav = it)) }, onDismiss = { pick = null })
-            "pad" -> CouiChoiceDialog(more.sidePad, listOf("none" to more.none, "15" to "15%", "s" to "小", "m" to "中"), r.sidePad, onPick = { save(r.copy(sidePad = it)) }, onDismiss = { pick = null })
-            "sens" -> CouiChoiceDialog(more.hideSens, listOf("low" to more.low, "mid" to "中", "high" to "高"), r.hideSens, onPick = { save(r.copy(hideSens = it)) }, onDismiss = { pick = null })
         }
     }
 }
-

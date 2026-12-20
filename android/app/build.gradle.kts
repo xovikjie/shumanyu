@@ -12,8 +12,8 @@ android {
         applicationId = "com.shumanyu.app"
         minSdk = 34
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.1.2"
+        versionCode = 1
+        versionName = "0.1.0"
         ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

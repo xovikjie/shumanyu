@@ -259,17 +259,6 @@ class P25ScreenshotTest {
     }
 
     // ------------------------------------------------------------------ 阅读器工具条
-    @Test fun readerChrome() = shot("reader-toolbars") {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            FakeMangaPage()
-            ReaderChrome(
-                title = "一人之下", chapter = "第12话 · 张楚岚", bookmarked = false, index = 2, count = 18,
-                onBack = {}, onBookmark = {}, onSeek = {}, onPrev = {}, onNext = {}, onMode = {}, onRotate = {},
-                onSettings = {}, backdrop = null,
-            )
-        }
-    }
-
     // ------------------------------------------------------------------ 轻提示
     @Test fun toast() {
         shot("toast", settleMs = 600) {
@@ -314,21 +303,9 @@ class P25ScreenshotTest {
 
     @Test fun readerSettings() = dialogShot("dialog-reader-settings", CouiDialogPlacement.Bottom) { show ->
         Box(Modifier.fillMaxSize().background(Color.Black)) { FakeMangaPage() }
-        if (show) ReaderSettingsSheet(lang, moreOf(lang), ReadingPrefs(), "", "", {}, {}, {}, {}, {})
+        if (show) ReaderSettingsSheet(lang, moreOf(lang), ReadingPrefs(), {}, {})
     }
 
-    @Test fun pageActions() = dialogShot("dialog-page-actions", CouiDialogPlacement.Bottom) { show ->
-        Box(Modifier.fillMaxSize().background(Color.Black)) { FakeMangaPage() }
-        if (show) PageActionSheet(
-            listOf(
-                Triple(CouiIcons.Outlined.Photo, "设定为封面", "cover"),
-                Triple(ShuIcons.Download, "储存", "save"),
-                Triple(ShuIcons.Refresh, "重新加载图片", "reload"),
-            ), {}, {},
-        )
-    }
-
-    /** 切换书源：「拷贝漫画」行只有名称、无说明，名称在行内垂直居中。 */
     @Test fun sourcePickCopyRowCentered() {
         rule.setContent { Themed { SourcePickPane("zh-CN", Sites.COPY, {}, {}) } }
         rule.mainClock.advanceTimeBy(800)
@@ -340,148 +317,6 @@ class P25ScreenshotTest {
         org.junit.Assert.assertTrue("名称应垂直居中，偏移 $off px", off <= 2f)
     }
 
-    /** 阅读页长按菜单：比普通底部弹窗再抬高 16dp（让开页码），且行没有默认选中底色。 */
-    @Test fun readerSheetLiftedAboveFooter() {
-        // 同时打开两个结构相同的长按菜单（一个不抬高、一个用阅读页抬高量），比较同位置的行。
-        rule.setContent {
-            Themed {
-                Box(Modifier.fillMaxSize()) {
-                    PageActionSheet(listOf(Triple(CouiIcons.Outlined.Photo, "平放", "a")), {}, {}, lift = 0.dp)
-                    PageActionSheet(listOf(Triple(CouiIcons.Outlined.Photo, "抬高", "b")), {}, {})
-                }
-            }
-        }
-        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
-        fun bottomOf(t: String): Float {
-            val n = rule.onAllNodes(androidx.compose.ui.test.hasText(t))[0].fetchSemanticsNode()
-            return n.positionOnScreen.y + n.size.height
-        }
-        val dp = ApplicationProvider.getApplicationContext<Application>().resources.displayMetrics.density
-        val diff = (bottomOf("平放") - bottomOf("抬高")) / dp
-        org.junit.Assert.assertTrue("阅读页菜单应比普通底部弹窗抬高约 16dp，实际 $diff dp", diff in 14f..18f)
-    }
-
-    /**
-     * 阅读器底栏「旋转」/「阅读模式」弹出菜单真实渲染：点开后弹层（Compose Popup）实际出现，
-     * 菜单水平中心与被点按钮中心相差 ≤ 1dp，菜单底边在工具面板之上（不盖进度条），距屏幕左右 ≥ 16dp。
-     * 屏幕参数取自用户 OPPO PMA110 的日志：1440×3168 px、smallestScreenWidthDp=360 → 密度 4.0（xxxhdpi）、360×792dp。
-     */
-    @Config(qualifiers = "zh-rCN-w360dp-h792dp-xxxhdpi")
-    @Test fun readerToolbarMenuAnchoredToButton() {
-        val dm = ApplicationProvider.getApplicationContext<Application>().resources.displayMetrics
-        org.junit.Assert.assertEquals(4.0f, dm.density, 0.01f)
-        val open = mutableStateOf(false)
-        val current = mutableStateOf("旋转")
-        rule.setContent {
-            val which = current.value
-            run {
-                Themed {
-                    Box(Modifier.fillMaxSize()) {
-                        val opts = listOf("" to "预设", "auto" to "自动", "portrait" to "竖屏", "landscape" to "横屏")
-                        ReaderChrome(
-                            title = "t", chapter = "c", bookmarked = false, index = 2, count = 10,
-                            onBack = {}, onBookmark = {}, onSeek = {}, onPrev = {}, onNext = {},
-                            onMode = { open.value = true }, onRotate = { open.value = true }, onSettings = {}, backdrop = null,
-                            modeMenu = { if (open.value && which == "阅读模式") ReaderPopupMenu(it, opts, "", {}, { open.value = false }) },
-                            rotMenu = { if (open.value && which == "旋转") ReaderPopupMenu(it, opts, "", {}, { open.value = false }) },
-                        )
-                    }
-                }
-            }
-        }
-        for (which in listOf("旋转", "阅读模式")) {
-            rule.runOnUiThread { open.value = false; current.value = which }
-            rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
-            val btnNode = rule.onAllNodes(androidx.compose.ui.test.hasText(which) and androidx.compose.ui.test.hasClickAction())[0]
-            btnNode.performClick()
-            rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
-            val btn = btnNode.fetchSemanticsNode()
-            val sliderTop = rule.onAllNodes(androidx.compose.ui.test.hasText("3"))[0].fetchSemanticsNode().positionOnScreen.y
-            val rows = listOf("预设", "自动", "竖屏", "横屏").map { rule.onAllNodes(androidx.compose.ui.test.hasText(it) and androidx.compose.ui.test.hasClickAction())[0].fetchSemanticsNode() }
-            val dp = dm.density
-            val screenW = dm.widthPixels
-            val left = rows.minOf { it.positionOnScreen.x } - 8 * dp
-            val right = rows.maxOf { it.positionOnScreen.x + it.size.width } + 8 * dp
-            val bottom = rows.maxOf { it.positionOnScreen.y + it.size.height }
-            val btnCx = btn.positionOnScreen.x + btn.size.width / 2f
-            val menuCx = (left + right) / 2f
-            println("popup[$which] screenW=${screenW}px btn=${btnCx / dp}dp menu=${menuCx / dp}dp left=${left / dp} right=${(screenW - right) / dp} bottom=${bottom / dp} slider=${sliderTop / dp}")
-            // 菜单中心对准按钮；只有按钮离屏幕边太近、居中会越过 16dp 边距时才夹在边上。
-            if (left / dp > 16.5f && (screenW - right) / dp > 16.5f) org.junit.Assert.assertEquals("$which 菜单中心应对准按钮", btnCx / dp, menuCx / dp, 1f)
-            else org.junit.Assert.assertTrue("$which 夹边时应正好贴 16dp", kotlin.math.abs(left / dp - 16f) <= 1f || kotlin.math.abs((screenW - right) / dp - 16f) <= 1f)
-            if (which == "旋转") org.junit.Assert.assertEquals("旋转菜单应正好在屏幕中心", screenW / 2f / dp, menuCx / dp, 1f)
-            org.junit.Assert.assertTrue("$which 距屏幕左边 ≥ 16dp", left / dp >= 15.5f)
-            org.junit.Assert.assertTrue("$which 距屏幕右边 ≥ 16dp", (screenW - right) / dp >= 15.5f)
-            org.junit.Assert.assertTrue("$which 菜单不应盖住进度条", bottom <= sliderTop)
-        }
-    }
-
-    /**
-     * 定位器本身，用用户手机的真实数字：窗口 1440×3168 px、密度 4.0。工具栏（左右 16dp 外边距 + 12dp 内边距、
-     * 三个按钮等分 304dp 内宽）里「阅读模式」中心 78.67dp、「旋转」180dp、「设置」281.33dp；菜单 160×240dp。
-     * 若把 dp 当 px（或反之）在密度 4 下会差出 3–4 倍，这里逐个按钮断言中心误差 ≤ 1dp。
-     */
-    @Test fun readerMenuPositionMath() {
-        val d = 4.0f
-        fun px(v: Float) = Math.round(v * d)
-        val window = androidx.compose.ui.unit.IntSize(1440, 3168)
-        val popup = androidx.compose.ui.unit.IntSize(px(160f), px(240f))
-        val panelTop = 3168 - px(16f + 24f + 128f)
-        fun place(cxDp: Float, wDp: Float): androidx.compose.ui.unit.IntOffset =
-            ReaderMenuPosition(
-                ReaderMenuSpot(androidx.compose.ui.unit.IntRect(px(cxDp - wDp / 2f), panelTop + px(64f), px(cxDp + wDp / 2f), panelTop + px(116f)), panelTop),
-                margin = px(16f), gap = px(8f),
-            ).calculatePosition(androidx.compose.ui.unit.IntRect.Zero, window, androidx.compose.ui.unit.LayoutDirection.Ltr, popup)
-        for ((name, cx, w) in listOf(Triple("旋转", 180f, 44f), Triple("阅读模式", 78.67f, 68f))) {
-            val p = place(cx, w)
-            // 阅读模式中心 78.67dp − 半宽 80dp 会越过 16dp 边距 → 夹边；旋转在正中 → 精确居中。
-            if (cx - 80f >= 16f) org.junit.Assert.assertEquals("$name 菜单中心", cx, (p.x + popup.width / 2f) / d, 1f)
-            else org.junit.Assert.assertEquals("$name 左侧夹在 16dp", px(16f), p.x)
-            org.junit.Assert.assertTrue("$name 左边距 ≥ 16dp", p.x / d >= 16f - 0.01f)
-            org.junit.Assert.assertTrue("$name 右边距 ≥ 16dp", (window.width - p.x - popup.width) / d >= 16f - 0.01f)
-            org.junit.Assert.assertEquals("$name 底边在面板顶边之上 8dp", panelTop - px(8f), p.y + popup.height)
-        }
-        // 贴边的按钮：两侧都夹在 16dp。
-        org.junit.Assert.assertEquals(px(16f), place(40f, 44f).x)
-        org.junit.Assert.assertEquals(1440 - px(16f) - popup.width, place(340f, 44f).x)
-    }
-
-    /** 漫画阅读器底部工具栏：三个按钮中心等间距（各占面板内宽 1/3），中间「旋转」正好在面板中心；用户手机密度 4.0、360dp 宽。 */
-    @Config(qualifiers = "zh-rCN-w360dp-h792dp-xxxhdpi")
-    @Test fun readerToolbarButtonsEvenlySpaced() {
-        rule.setContent {
-            Themed {
-                Box(Modifier.fillMaxSize()) {
-                    ReaderChrome(
-                        title = "t", chapter = "c", bookmarked = false, index = 2, count = 10,
-                        onBack = {}, onBookmark = {}, onSeek = {}, onPrev = {}, onNext = {},
-                        onMode = {}, onRotate = {}, onSettings = {}, backdrop = null,
-                    )
-                }
-            }
-        }
-        rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
-        val dm = ApplicationProvider.getApplicationContext<Application>().resources.displayMetrics
-        org.junit.Assert.assertEquals(4.0f, dm.density, 0.01f)
-        val dp = dm.density
-        fun cx(label: String): Float {
-            val n = rule.onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.hasClickAction())[0].fetchSemanticsNode()
-            return (n.positionOnScreen.x + n.size.width / 2f) / dp
-        }
-        val a = cx("阅读模式"); val b = cx("旋转"); val c = cx("设置")
-        fun edge(desc: String) = rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(desc) and androidx.compose.ui.test.hasClickAction())[0].fetchSemanticsNode()
-        val prev = edge("上一话"); val next = edge("下一话")
-        val innerLeft = prev.positionOnScreen.x / dp
-        val innerRight = (next.positionOnScreen.x + next.size.width) / dp
-        println("toolbar centres: $a $b $c inner=$innerLeft..$innerRight")
-        org.junit.Assert.assertEquals("中间按钮应在面板中心", (innerLeft + innerRight) / 2f, b, 1f)
-        org.junit.Assert.assertEquals("中间按钮应在屏幕中心", dm.widthPixels / 2f / dp, b, 1f)
-        org.junit.Assert.assertEquals("三个按钮间距应相等", b - a, c - b, 1f)
-        org.junit.Assert.assertEquals("每格应为内宽的 1/3", (innerRight - innerLeft) / 3f, b - a, 1f)
-    }
-
-    // ------------------------------------------------------------------ helpers
-    private fun liveCopy(): List<CrawledWork> {
         val (items, err) = Crawler.fetch(Sites.copySite.url, Sites.COPY, "推荐")
         check(items.isNotEmpty()) { "拷贝漫画 returned nothing: $err" }
         runBlocking { items.take(12).forEach { Crawler.awaitCover(it.cover) } }

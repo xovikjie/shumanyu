@@ -739,7 +739,7 @@ fun CouiDangerFab(icon: ImageVector, label: String, onClick: () -> Unit, modifie
  */
 @Composable
 internal fun NavigationBarStandIn(items: List<Triple<String, ImageVector, ImageVector>>, selectedIndex: Int, onSelection: (Int) -> Unit) {
-    Box(Modifier.zIndex(1f).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.zIndex(1f).fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 24.dp), contentAlignment = Alignment.Center) {
         Row(
             Modifier.shadow(16.dp, CouiCapsuleShape).clip(CouiCapsuleShape).background(Color(if (CouiTheme.isDark) 0xE62A2A2A else 0xE6F0F0F0))
                 .height(56.dp).fillMaxWidth().padding(horizontal = 12.dp),
